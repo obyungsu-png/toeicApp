@@ -24,10 +24,10 @@ interface TPOCardMobileCompactProps {
   resultType?: 'TPO' | 'Test' | 'Training';
 }
 
-type SectionKey = 'Reading' | 'Listening' | 'Speaking' | 'Writing';
-const SECTION_ORDER: SectionKey[] = ['Reading', 'Listening', 'Speaking', 'Writing'];
+type SectionKey = 'Reading' | 'Listening';
+const SECTION_ORDER: SectionKey[] = ['Reading', 'Listening'];
 const SECTION_SHORT: Record<SectionKey, string> = {
-  Reading: 'R', Listening: 'L', Speaking: 'S', Writing: 'W',
+  Reading: 'R', Listening: 'L',
 };
 
 const BRAND = '#005f61';  // 기존 teal 유지
@@ -35,7 +35,7 @@ const BRAND = '#005f61';  // 기존 teal 유지
 /** 섹션 결과 요약 */
 interface SectionSummary {
   completed: boolean;
-  /** 원점수 또는 밴드 점수 (있는 값 우선). TOEFL 섹션은 보통 0~30. */
+  /** 원점수 또는 밴드 점수 (있는 값 우선). TOEIC 섹션은 보통 0~30. */
   score: number | null;
 }
 
@@ -44,8 +44,6 @@ function computeSectionSummaries(number: number, results: TestResult[] | undefin
   const empty: Record<SectionKey, SectionSummary> = {
     Reading:   { completed: false, score: null },
     Listening: { completed: false, score: null },
-    Speaking:  { completed: false, score: null },
-    Writing:   { completed: false, score: null },
   };
   if (!results || results.length === 0) return empty;
 
@@ -61,13 +59,9 @@ function computeSectionSummaries(number: number, results: TestResult[] | undefin
       || (r.answeredCount ?? 0) > 0
       || (r.correctAnswers ?? 0) > 0;
 
-    // 점수 — Reading/Listening은 score(원점수), Speaking/Writing은 aiBandScore 또는 score
+    // 점수 — Reading/Listening은 score(원점수)
     let score: number | null = null;
-    if (cat === 'Speaking' || cat === 'Writing') {
-      score = r.aiBandScore ?? r.aiScore ?? (Number.isFinite(r.score) ? r.score : null);
-    } else {
-      score = Number.isFinite(r.score) ? r.score : null;
-    }
+    score = Number.isFinite(r.score) ? r.score : null;
 
     // 같은 섹션의 가장 최신(이미 저장된 더 좋은 결과) 유지
     const prev = empty[cat];
@@ -111,7 +105,7 @@ export function TPOCardMobileCompact({
   const summaries = useMemo(() => computeSectionSummaries(number, results, effResultType), [number, results, effResultType]);
   const completedCount = SECTION_ORDER.filter(s => summaries[s].completed).length;
   const availableSections = SECTION_ORDER.filter(s => getSectionQuestionCount(s) > 0);
-  const availableCount = availableSections.length || 4;
+  const availableCount = availableSections.length || 2;
   const progress = Math.min(1, completedCount / availableCount);
   const isDone = completedCount === availableCount && availableCount > 0;
   const isNew  = completedCount === 0 && !SECTION_ORDER.some(s => hasSavedProgress(s));

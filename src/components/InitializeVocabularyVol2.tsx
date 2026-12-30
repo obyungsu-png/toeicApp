@@ -872,7 +872,7 @@ export const InitializeVocabularyVol2: React.FC = () => {
       }
 
       // Upload to server using bulk-multi endpoint
-      const response = await fetch(`${SERVER_BASE_URL}/vocabulary-bulk-multi/toefl-hard`, {
+      const response = await fetch(`${SERVER_BASE_URL}/vocabulary-bulk-multi/toeic-hard`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -906,7 +906,7 @@ export const InitializeVocabularyVol2: React.FC = () => {
       </h2>
       
       <div className="mb-4 text-gray-700">
-        <p className="mb-2">수능 중상위 단어를 Vocabulary Vol.2 (toefl-hard)에 저장합니다:</p>
+        <p className="mb-2">수능 중상위 단어를 Vocabulary Vol.2 (toeic-hard)에 저장합니다:</p>
         <ul className="list-disc list-inside space-y-1 text-sm">
           <li>각 DAY당 최대 60개 단어</li>
           <li>무작위 순서로 배치</li>

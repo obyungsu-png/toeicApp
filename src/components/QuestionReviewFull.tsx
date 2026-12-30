@@ -5,7 +5,7 @@ import { TestResult } from './HistorySection';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { loadRecordings, uploadRecording, deleteRecording } from '../utils/uploadRecording';
 import { useAudioRecorder } from './useAudioRecorder';
-import { ToeflAiWidget } from './ToeflAiWidget';
+import { ToeicAiWidget } from './ToeicAiWidget';
 import { WritingReviewAiTutor } from './WritingReviewAiTutor';
 import { UniversalAudioPlayer } from './UniversalAudioPlayer';
 import { getQuestionRangeLabel, buildGlobalSlots, getModuleSlots } from '../utils/readingQuestionUtils';
@@ -837,7 +837,7 @@ export function QuestionReviewFull({
     }
   }, [highlights, activeSection, currentQuestion]);
 
-  const sectionTabs: SectionTab[] = ['Reading', 'Listening', 'Writing', 'Speaking'];
+  const sectionTabs: SectionTab[] = ['Reading', 'Listening'];
 
   const writingSectionQuestions = currentSection?.questions || [];
   const writingBuildSentenceFromCms = writingSectionQuestions
@@ -2624,13 +2624,13 @@ export function QuestionReviewFull({
 
       {/* Footer */}
       <div className="border-t border-gray-200 dark:border-gray-700 px-4 py-2 text-center text-xs text-gray-400 dark:text-gray-500 shrink-0">
-        © {new Date().getFullYear()} TOEFL TPO Practice Platform. All Rights Reserved.
+        © {new Date().getFullYear()} TOEIC TPO Practice Platform. All Rights Reserved.
       </div>
 
       {/* AI 튜터 위젯 — History 리뷰 결과 화면. 우측 하단 FAB + 슬라이드인 팝업
           모든 섹션에서 pinnable=true — Listening/Reading 리뷰에서도 스크립트·지문을
           복습하면서 AI 튜터를 띄워놓을 수 있도록 고정 기능 확장 */}
-      <ToeflAiWidget
+      <ToeicAiWidget
         position="right"
         zIndex={60}
         contextLabel={`Review · ${activeSection} (Q${currentQuestionIndex + 1})`}

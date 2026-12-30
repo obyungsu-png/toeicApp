@@ -1,7 +1,7 @@
 /**
  * SpeakingReviewAiTutor.tsx
  * -----------------------------------------------------------------------------
- * 2026 개편 TOEFL Speaking AI 자동 채점 시스템
+ * 2026 개편 TOEIC Speaking AI 자동 채점 시스템
  *   • Listen & Repeat (Q1~Q7): Whisper STT → WER → 정확도 Band
  *   • Take an Interview (Q8~Q11): STT + 음향메타 → LLM rater (Delivery/Fluency/Topic)
  *

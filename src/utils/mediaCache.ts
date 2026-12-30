@@ -11,7 +11,7 @@
  * 4. 캐시된 blob URL이 있으면 사용, 없으면 원격 URL 사용
  */
 
-const DB_NAME = 'toefl_media_cache';
+const DB_NAME = 'toeic_media_cache';
 const STORE_NAME = 'media';
 const DB_VERSION = 1;
 
@@ -262,7 +262,7 @@ let audioGeneration = 0;
 //  잡히지 않으므로, 생성 시점에 여기 값을 적용하고 슬라이더 변경 시 활성 오디오
 //  전체에 재전파한다.
 // ─────────────────────────────────────────────────────────────────
-const VOLUME_STORAGE_KEY = 'toefl-volume';
+const VOLUME_STORAGE_KEY = 'toeic-volume';
 let currentVolume: number = (() => {
   try {
     const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(VOLUME_STORAGE_KEY) : null;

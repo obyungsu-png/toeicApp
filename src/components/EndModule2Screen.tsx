@@ -47,8 +47,8 @@ const EndModule2Screen: React.FC<EndModule2ScreenProps> = ({
   const percentage = score ? Math.round((score.correct / score.total) * 100) : 0;
 
   // 2026 표: correct/total → Reading raw(0-22) 선형 스케일 → 밴드
-  const toeflEstimate = score ? scaleRawScore('Reading', score.correct, score.total) : 0;
-  const bandScore = convertToBand(toeflEstimate);
+  const toeicEstimate = score ? scaleRawScore('Reading', score.correct, score.total) : 0;
+  const bandScore = convertToBand(toeicEstimate);
   const cefrLevel = getCEFRLevel(bandScore);
 
   return (
@@ -66,7 +66,7 @@ const EndModule2Screen: React.FC<EndModule2ScreenProps> = ({
                 handleTabChange('Test');
               }
             }}
-           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
         </div>
         <div className="flex items-center gap-1.5 md:gap-3">
           {/* View Results Button */}
@@ -112,7 +112,7 @@ const EndModule2Screen: React.FC<EndModule2ScreenProps> = ({
         <div className="max-w-xl mx-auto text-center px-6 w-full">
           <h1 className="text-3xl font-['Inter',_sans-serif] font-bold text-gray-800 mb-2">Reading Section Complete!</h1>
           
-          {/* CEFR Badge - 2026 New TOEFL */}
+          {/* CEFR Badge - 2026 New TOEIC */}
           <div className="mb-4">
             <span className={`inline-block px-4 py-1 rounded-full text-sm font-semibold ${cefrLevel.bg} ${cefrLevel.color}`}>
               CEFR {cefrLevel.cefr} — {cefrLevel.label} | Band Score: {bandScore}/6.0
@@ -130,7 +130,7 @@ const EndModule2Screen: React.FC<EndModule2ScreenProps> = ({
             const hasM1 = m1t > 0;
             return (
             <div className="bg-white rounded-2xl p-6 mb-8 shadow-lg border border-gray-100">
-              <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wide mb-4">2026 TOEFL Reading — 전체 점수</h3>
+              <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wide mb-4">2026 TOEIC Reading — 전체 점수</h3>
 
               {/* ── M1 / M2 / Total 나란히 카드 ── */}
               <div className={`grid ${hasM1 ? 'grid-cols-3' : 'grid-cols-1'} gap-3 mb-5`}>

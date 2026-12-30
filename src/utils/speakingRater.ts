@@ -1,5 +1,5 @@
 /**
- * speakingRater.ts — 2026 개편 TOEFL Speaking AI 채점 모듈
+ * speakingRater.ts — 2026 개편 TOEIC Speaking AI 채점 모듈
  * -----------------------------------------------------------------------------
  * 평가 요소 (ETS 2026 Speaking Rubric):
  *   1. Exactness & Recall (Listen & Repeat) — WER 기반 정확도
@@ -144,7 +144,7 @@ export function scoreListenRepeat(
 }
 
 // ── 2. Interview 채점 (LLM rater — 2026 ETS Rubric) ──────────────────────
-const INTERVIEW_SYSTEM_PROMPT = `당신은 2026년 개편 TOEFL iBT Speaking 'Take an Interview' 공식 채점관입니다.
+const INTERVIEW_SYSTEM_PROMPT = `당신은 2026년 개편 TOEIC iBT Speaking 'Take an Interview' 공식 채점관입니다.
 아래 2026 ETS Speaking Rubric 에 따라 학생 답변을 평가하세요.
 
 [평가 요소]

@@ -2,10 +2,10 @@ import { Crown, Diamond, Check } from 'lucide-react';
 import { useState } from 'react';
 
 export function PricingSection() {
-  const [selectedCategory, setSelectedCategory] = useState('TOEFL');
+  const [selectedCategory, setSelectedCategory] = useState('TOEIC');
   const [selectedPeriod, setSelectedPeriod] = useState('6 Months');
 
-  const categories = ['TOEFL', 'IELTS'];
+  const categories = ['TOEIC', 'IELTS'];
   const periods = ['1 Month', '3 Months', '6 Months', '1 Year'];
 
   return (

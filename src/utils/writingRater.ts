@@ -1,5 +1,5 @@
 /**
- * writingRater.ts — 2026 개편 TOEFL Writing AI 채점 모듈
+ * writingRater.ts — 2026 개편 TOEIC Writing AI 채점 모듈
  * -----------------------------------------------------------------------------
  * 채점 대상: Write an Email (Q1) / Academic Discussion (Q2)
  *
@@ -72,7 +72,7 @@ function buildWritingSystemPrompt(questionType: 'Write an Email' | 'Academic Dis
 3. syntacticComplexity (단순/복합문 다양성, 접속사 활용)
 4. grammarAccuracy (문법/관용 정확성)`;
 
-  return `당신은 2026년 개편 TOEFL iBT Writing 공식 채점관입니다.
+  return `당신은 2026년 개편 TOEIC iBT Writing 공식 채점관입니다.
 아래 2026 ETS Writing Rubric 에 따라 학생 응답을 평가하세요.
 
 [문제 유형] ${questionType}

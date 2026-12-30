@@ -1,6 +1,6 @@
 {
-  "appId": "com.allmyexam.toefl",
-  "appName": "TOEFL AllMyExam",
+  "appId": "com.allmyexam.toeic",
+  "appName": "TOEIC AllMyExam",
   "webDir": "build",
   "server": {
     "androidScheme": "https"

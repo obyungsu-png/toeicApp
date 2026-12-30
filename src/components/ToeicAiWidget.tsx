@@ -23,7 +23,7 @@ const MODEL_OPTIONS: { key: AiModel; label: string; modelId: string }[] = [
 ];
 
 const BASE_SYSTEM_PROMPT =
-  'TOEFL 튜터 AI. 한국어로 간결·실용적으로 답변. 영어 예문+한글 설명. Reading/Listening/Speaking/Writing 전문.';
+  'TOEIC 튜터 AI. 한국어로 간결·실용적으로 답변. 영어 예문+한글 설명. Reading/Listening/Speaking/Writing 전문.';
 
 const OUTPUT_FORMAT_INSTRUCTION =
   '[형식] 마크다운(#,**,*,`) 금지. <b>강조</b>, <u>항목명</u> 사용. 목록은 새 줄만. 줄바꿈으로 구조화.';
@@ -208,7 +208,7 @@ interface ChatMessage {
   timestamp: number;
 }
 
-interface ToeflAiWidgetProps {
+interface ToeicAiWidgetProps {
   /** FAB 버튼 위치 — 기본 우측 하단. 기존 우측 패널과 겹칠 때 'left' 사용 */
   position?: 'left' | 'right';
   /** 현재 리뷰 컨텍스트(예: "Reading · Read an Academic Passage") — 시스템 프롬프트에 주입 */
@@ -233,7 +233,7 @@ interface ToeflAiWidgetProps {
   onPinnedChange?: (pinned: boolean) => void;
 }
 
-export function ToeflAiWidget({ position = 'right', contextLabel, questionData, zIndex = 90, open, onOpenChange, showFab = true, suggestedQuestions: propQuestions, initialQuestion, pinnable = false, onPinnedChange }: ToeflAiWidgetProps) {
+export function ToeicAiWidget({ position = 'right', contextLabel, questionData, zIndex = 90, open, onOpenChange, showFab = true, suggestedQuestions: propQuestions, initialQuestion, pinnable = false, onPinnedChange }: ToeicAiWidgetProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = open !== undefined ? open : internalOpen;
   const setIsOpen = (value: boolean) => {
@@ -467,7 +467,7 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
       setChatMessages((prev) => [...prev, { role: 'assistant', content: finalContent, timestamp: Date.now() }]);
       setStreamingText('');
     } catch (err: any) {
-      console.error('TOEFL AI error:', err);
+      console.error('TOEIC AI error:', err);
       setChatMessages((prev) => [
         ...prev,
         {
@@ -489,7 +489,7 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
   return (
     <>
       <style>{`
-        .toefl-ai-avatar {
+        .toeic-ai-avatar {
           width: 32px;
           height: 32px;
           border-radius: 50%;
@@ -500,7 +500,7 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
           color: white;
           flex-shrink: 0;
         }
-        .toefl-user-avatar {
+        .toeic-user-avatar {
           width: 32px;
           height: 32px;
           border-radius: 50%;
@@ -511,7 +511,7 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
           color: #6b7280;
           flex-shrink: 0;
         }
-        .toefl-chat-bubble {
+        .toeic-chat-bubble {
           max-width: 85%;
           padding: 10px 14px;
           border-radius: 12px;
@@ -519,17 +519,17 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
           line-height: 1.5;
           word-break: break-word;
         }
-        .toefl-chat-bubble.user {
+        .toeic-chat-bubble.user {
           background-color: #667eea;
           color: white;
           border-bottom-right-radius: 2px;
         }
-        .toefl-chat-bubble.ai {
+        .toeic-chat-bubble.ai {
           background-color: #f3f4f6;
           color: #1f2937;
           border-bottom-left-radius: 2px;
         }
-        .toefl-ai-fab {
+        .toeic-ai-fab {
           width: 56px;
           height: 56px;
           border-radius: 50%;
@@ -542,29 +542,29 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
           cursor: pointer;
           transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
-        .toefl-ai-fab:hover {
+        .toeic-ai-fab:hover {
           transform: translateY(-2px) scale(1.05);
           box-shadow: 0 10px 24px rgba(102, 126, 234, 0.45);
         }
-        .toefl-ai-fab-eyes {
+        .toeic-ai-fab-eyes {
           display: flex;
           gap: 6px;
         }
-        .toefl-ai-fab-eyes span {
+        .toeic-ai-fab-eyes span {
           width: 5px;
           height: 5px;
           border-radius: 50%;
           background: #2d2d3a;
           display: block;
         }
-        .toefl-ai-panel-overlay {
+        .toeic-ai-panel-overlay {
           position: fixed;
           inset: 0;
           background: rgba(15, 23, 42, 0.35);
           z-index: ${zIndex};
-          animation: toeflAiFadeIn 0.2s ease;
+          animation: toeicAiFadeIn 0.2s ease;
         }
-        .toefl-ai-panel {
+        .toeic-ai-panel {
           position: fixed;
           top: 0;
           ${position === 'left' ? 'left: 0;' : 'right: 0;'}
@@ -576,21 +576,21 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
           box-shadow: ${position === 'left' ? '8px 0 30px rgba(0,0,0,0.15)' : '-8px 0 30px rgba(0,0,0,0.15)'};
           display: flex;
           flex-direction: column;
-          animation: ${position === 'left' ? 'toeflAiSlideInLeft' : 'toeflAiSlideInRight'} 0.25s ease;
+          animation: ${position === 'left' ? 'toeicAiSlideInLeft' : 'toeicAiSlideInRight'} 0.25s ease;
         }
-        @keyframes toeflAiSlideInRight {
+        @keyframes toeicAiSlideInRight {
           from { transform: translateX(100%); }
           to { transform: translateX(0); }
         }
-        @keyframes toeflAiSlideInLeft {
+        @keyframes toeicAiSlideInLeft {
           from { transform: translateX(-100%); }
           to { transform: translateX(0); }
         }
-        @keyframes toeflAiFadeIn {
+        @keyframes toeicAiFadeIn {
           from { opacity: 0; }
           to { opacity: 1; }
         }
-        .toefl-ai-panel-suggestion {
+        .toeic-ai-panel-suggestion {
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -607,13 +607,13 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
           text-align: left;
           transition: color 0.15s ease;
         }
-        .toefl-ai-panel-suggestion:hover {
+        .toeic-ai-panel-suggestion:hover {
           color: #667eea;
         }
-        .toefl-ai-panel-suggestion:last-child {
+        .toeic-ai-panel-suggestion:last-child {
           border-bottom: none;
         }
-        .toefl-ai-pinned-panel {
+        .toeic-ai-pinned-panel {
           position: fixed;
           background: #fff;
           border-radius: 24px;
@@ -628,31 +628,31 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
           font-size: 16px;
           line-height: 1.55;
         }
-        .toefl-ai-pinned-panel .toefl-ai-panel-title { font-size: 1.15rem; }
-        .toefl-ai-pinned-panel button { font-size: inherit; }
-        .toefl-ai-pinned-panel input,
-        .toefl-ai-pinned-panel textarea { font-size: 1rem; }
-        .toefl-ai-pinned-header {
+        .toeic-ai-pinned-panel .toeic-ai-panel-title { font-size: 1.15rem; }
+        .toeic-ai-pinned-panel button { font-size: inherit; }
+        .toeic-ai-pinned-panel input,
+        .toeic-ai-pinned-panel textarea { font-size: 1rem; }
+        .toeic-ai-pinned-header {
           cursor: grab;
           user-select: none;
         }
-        .toefl-ai-pinned-header:active {
+        .toeic-ai-pinned-header:active {
           cursor: grabbing;
         }
         /* 트렌디 그라데이션 헤더 — AI 튜터 테마(teal) 135° 그라데이션 */
-        .toefl-ai-gradient-header {
+        .toeic-ai-gradient-header {
           background: linear-gradient(135deg, #0d9488 0%, #14b8a6cc 60%, #2dd4bf99 100%);
           border-bottom: none;
         }
         /* 중앙 모달 팝업 spring 애니메이션 */
-        .toefl-ai-modal-pop {
-          animation: toeflAiModalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        .toeic-ai-modal-pop {
+          animation: toeicAiModalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        @keyframes toeflAiModalPop {
+        @keyframes toeicAiModalPop {
           0% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
           100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
         }
-        .toefl-ai-pinned-resize {
+        .toeic-ai-pinned-resize {
           position: absolute;
           bottom: 6px;
           right: 6px;
@@ -666,7 +666,7 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
           opacity: 0.4;
           transition: opacity 0.15s;
         }
-        .toefl-ai-pinned-resize:hover {
+        .toeic-ai-pinned-resize:hover {
           opacity: 0.7;
         }
       `}</style>
@@ -675,7 +675,7 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
       {showFab && (
         <div
           ref={fab.boxRef}
-          className="toefl-ai-robot-fab"
+          className="toeic-ai-robot-fab"
           style={{
             position: 'fixed',
             zIndex,
@@ -700,9 +700,9 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
       {isOpen && (
         <>
           {/* 오버레이 — pinned 모드에서는 제거 (리뷰 화면과 동시 사용) */}
-          {!pinned && <div className="toefl-ai-panel-overlay" onClick={() => setIsOpen(false)} />}
+          {!pinned && <div className="toeic-ai-panel-overlay" onClick={() => setIsOpen(false)} />}
           <div
-            className={pinned ? 'toefl-ai-pinned-panel toefl-ai-modal-pop' : 'toefl-ai-panel'}
+            className={pinned ? 'toeic-ai-pinned-panel toeic-ai-modal-pop' : 'toeic-ai-panel'}
             style={pinned ? {
               // 화면 중앙 모달 — top/left 50% + translate(-50%, -50%) + 드래그 오프셋
               top: '50%',
@@ -717,7 +717,7 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
           >
             {/* ── 트렌디 그라데이션 헤더 (고정 모드) — 드래그 핸들 역할 ── */}
             <div
-              className={`flex items-center justify-between px-6 py-4 ${pinned ? 'toefl-ai-pinned-header toefl-ai-gradient-header' : 'border-b border-gray-100'}`}
+              className={`flex items-center justify-between px-6 py-4 ${pinned ? 'toeic-ai-pinned-header toeic-ai-gradient-header' : 'border-b border-gray-100'}`}
               onMouseDown={onDragStart}
             >
               <div className="flex items-center gap-1.5 md:gap-3">
@@ -798,14 +798,14 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
               <div className="flex-1 overflow-y-auto px-5 py-6">
                 <p className="text-2xl font-bold text-gray-800 mb-1">hi~</p>
                 <p className="text-2xl font-bold text-gray-800 mb-1 flex items-center gap-1">
-                  TOEFL 학습 도우미예요 <Sparkles className="w-5 h-5 text-yellow-400" />
+                  TOEIC 학습 도우미예요 <Sparkles className="w-5 h-5 text-yellow-400" />
                 </p>
                 <p className="text-sm text-gray-500 mt-2 mb-6">
                   문제 풀이, 오답 분석, 어휘·문법, 답안 피드백까지 무엇이든 편하게 물어보세요
                 </p>
                 <div className="bg-gray-50 rounded-2xl px-4">
                   {activeQuestions.map((q, idx) => (
-                    <button key={idx} className="toefl-ai-panel-suggestion" onClick={() => handleSuggestedQuestion(q)}>
+                    <button key={idx} className="toeic-ai-panel-suggestion" onClick={() => handleSuggestedQuestion(q)}>
                       <span>{q}</span>
                       <span className="text-gray-300">›</span>
                     </button>
@@ -819,10 +819,10 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
                     const cleanContent = msg.content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
                     return (
                       <div key={idx} className={`flex gap-2 ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-                        <div className={msg.role === 'user' ? 'toefl-user-avatar' : 'toefl-ai-avatar'}>
+                        <div className={msg.role === 'user' ? 'toeic-user-avatar' : 'toeic-ai-avatar'}>
                           {msg.role === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                         </div>
-                        <div className={`toefl-chat-bubble ${msg.role === 'user' ? 'user' : 'ai'}`}>
+                        <div className={`toeic-chat-bubble ${msg.role === 'user' ? 'user' : 'ai'}`}>
                           {msg.role === 'assistant' ? renderRichContent(cleanContent) : cleanContent}
                         </div>
                       </div>
@@ -830,20 +830,20 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
                   })}
                   {isAiLoading && streamingText && (
                     <div className="flex gap-2 flex-row">
-                      <div className="toefl-ai-avatar">
+                      <div className="toeic-ai-avatar">
                         <Bot className="w-4 h-4" />
                       </div>
-                      <div className="toefl-chat-bubble ai">
+                      <div className="toeic-chat-bubble ai">
                         {renderRichContent(streamingText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim())}
                       </div>
                     </div>
                   )}
                   {isAiLoading && !streamingText && (
                     <div className="flex gap-2 flex-row">
-                      <div className="toefl-ai-avatar animate-pulse">
+                      <div className="toeic-ai-avatar animate-pulse">
                         <Bot className="w-4 h-4" />
                       </div>
-                      <div className="toefl-chat-bubble ai flex items-center gap-1">
+                      <div className="toeic-chat-bubble ai flex items-center gap-1">
                         <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
                         <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
                         <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></span>
@@ -896,7 +896,7 @@ export function ToeflAiWidget({ position = 'right', contextLabel, questionData, 
             </div>
             {/* 리사이즈 핸들 — pinned 모드에서만 표시 (우하단 점 패턴 드래그) */}
             {pinned && (
-              <div className="toefl-ai-pinned-resize group" onMouseDown={onResizeStart} title="드래그해서 크기 조절">
+              <div className="toeic-ai-pinned-resize group" onMouseDown={onResizeStart} title="드래그해서 크기 조절">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-gray-400">
                   <circle cx="13" cy="3" r="1.2" fill="currentColor" />
                   <circle cx="13" cy="8" r="1.2" fill="currentColor" />

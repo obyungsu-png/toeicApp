@@ -95,7 +95,7 @@ const FinalResultScreen: React.FC<FinalResultScreenProps> = ({
               if (testBankType === 'tpo') handleTabChange('TPO');
               else handleTabChange('Test');
             }}
-           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
         </div>
         <button
           className="px-4 py-2 text-gray-400 hover:text-gray-600 font-medium rounded-lg hover:bg-gray-50 transition-colors text-sm"
@@ -116,10 +116,10 @@ const FinalResultScreen: React.FC<FinalResultScreenProps> = ({
           <div className="text-center mb-8">
             <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#1e6b73]/10 to-[#2d7a7c]/10 text-[#1e6b73] px-5 py-2 rounded-full text-xs font-bold mb-4 border border-[#d1e8e8]/50">
               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 13l4 4L19 7"/></svg>
-              2026 New TOEFL · Band 1–6 Scale
+              2026 New TOEIC · Band 1–6 Scale
             </div>
             <h1 className="text-3xl font-bold text-gray-800 mb-1">Test Complete!</h1>
-            <p className="text-gray-400">Your full TOEFL score report</p>
+            <p className="text-gray-400">Your full TOEIC score report</p>
           </div>
 
           {/* Big Score Ring */}

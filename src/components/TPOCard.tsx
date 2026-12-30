@@ -74,7 +74,7 @@ export function TPOCard({ number, displayNumber, onStartTest, onReviewTest, onCo
 
   const dateMemo = testData?.dateMemo;
 
-  const renderSectionRow = (sectionName: string, sectionType: 'Reading' | 'Listening' | 'Writing' | 'Speaking', isLast: boolean = false) => {
+  const renderSectionRow = (sectionName: string, sectionType: 'Reading' | 'Listening', isLast: boolean = false) => {
     const questionCount = getSectionQuestionCount(sectionType);
     const hasContent = questionCount > 0;
     const hasProgress = hasSavedProgress(sectionType);
@@ -187,9 +187,7 @@ export function TPOCard({ number, displayNumber, onStartTest, onReviewTest, onCo
       )}
 
       {renderSectionRow('Reading', 'Reading')}
-      {renderSectionRow('Listening', 'Listening')}
-      {renderSectionRow('Writing', 'Writing')}
-      {renderSectionRow('Speaking', 'Speaking', true)}
+      {renderSectionRow('Listening', 'Listening', true)}
     </div>
   );
 }

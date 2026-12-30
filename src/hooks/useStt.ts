@@ -1,7 +1,7 @@
 /**
  * useStt.ts — Speech-to-Text 클라이언트 훅
  * -----------------------------------------------------------------------------
- * 2026 개편 TOEFL Speaking 채점 파이프라인 1단계.
+ * 2026 개편 TOEIC Speaking 채점 파이프라인 1단계.
  *
  * 폴백 체인 (사용자 제공 비교표 기반 우선순위):
  *   1) Deepgram Nova-3 (클라우드, 200~300ms, 단어 단위 타임스탬프) — 1순위
@@ -52,7 +52,7 @@ const DEEPGRAM_PROXY_ENDPOINT = isElectron
   ? (import.meta.env.VITE_CLAUDE_PROXY_URL as string | undefined)?.replace(
       '/api/claude/chat/completions',
       '/api/stt/deepgram',
-    ) || 'https://toefl-allmyexam.vercel.app/api/stt/deepgram'
+    ) || 'https://toeic-allmyexam.vercel.app/api/stt/deepgram'
   : '/api/stt/deepgram';
 
 // 로컬 Whisper dev 서버 엔드포인트 (scripts/local-whisper-server.cjs)

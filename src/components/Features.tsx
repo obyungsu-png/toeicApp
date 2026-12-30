@@ -5,7 +5,7 @@ const features = [
   {
     icon: "💻",
     title: "1:1 Exam Interface",
-    description: "Fully simulates the real TOEFL iBT exam environment so you can get familiar with the interface and controls beforehand",
+    description: "Fully simulates the real TOEIC iBT exam environment so you can get familiar with the interface and controls beforehand",
     color: "from-blue-500 to-cyan-500"
   },
   {
@@ -47,7 +47,7 @@ const features = [
   {
     icon: "🏆",
     title: "Aim for 120",
-    description: "Scientific study methods and comprehensive question coverage to help you aim for a perfect TOEFL score of 120",
+    description: "Scientific study methods and comprehensive question coverage to help you aim for a perfect TOEIC score of 120",
     color: "from-yellow-500 to-orange-500"
   }
 ];
@@ -61,7 +61,7 @@ export function Features() {
             Powerful Learning Features
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            A comprehensive TOEFL study solution to help you prepare efficiently
+            A comprehensive TOEIC study solution to help you prepare efficiently
           </p>
         </div>
         
@@ -91,7 +91,7 @@ export function Features() {
             Trusted by Over <span className="text-yellow-400">100,000+</span> Students
           </h3>
           <p className="text-blue-100 text-lg mb-8">
-            A professional TOEFL preparation platform to help you achieve your study abroad dreams
+            A professional TOEIC preparation platform to help you achieve your study abroad dreams
           </p>
           
           <div className="grid sm:grid-cols-4 gap-6">

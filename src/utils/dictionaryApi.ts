@@ -19,7 +19,7 @@ export interface WordDefinition {
 
 /* ---------------- 캐시 ---------------- */
 
-const CACHE_KEY = 'toefl_en_dict_cache_v1';
+const CACHE_KEY = 'toeic_en_dict_cache_v1';
 const CACHE_LIMIT = 800;
 
 type CacheMap = Record<string, WordDefinition[]>;

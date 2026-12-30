@@ -241,7 +241,7 @@ export function ShareSettings({
                   {formData.parentName ? `[${formData.parentName}]` : '[Parent]'}
                 </p>
                 <p className="text-gray-800 mt-2">
-                  Your child's TOEFL test results are ready.
+                  Your child's TOEIC test results are ready.
                 </p>
                 <p className="text-gray-600 mt-2">
                   Test: TPO 75 - Reading<br />
@@ -250,7 +250,7 @@ export function ShareSettings({
                   Date: 2024.12.22 15:30
                 </p>
                 <p className="text-gray-600 mt-2">
-                  - TOEFL TPO Online Practice Platform
+                  - TOEIC TPO Online Practice Platform
                 </p>
               </div>
             </div>

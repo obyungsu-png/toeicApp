@@ -37,7 +37,7 @@ interface AcademicPassageScreenProps {
  * question object passed in — no hardcoded fallback text.
  *
  * AI 튜터는 우측 통합 아이콘 바(ReviewAssistantPanel)로 일원화되어 있어
- * 여기서는 별도의 ToeflAiWidget을 마운트하지 않음 (중복 패널 방지).
+ * 여기서는 별도의 ToeicAiWidget을 마운트하지 않음 (중복 패널 방지).
  * Tools(밑줄/하이라이트/사전)는 왼쪽 지문뿐 아니라 오른쪽 질문/보기 영역에도
  * 동일하게 적용됨.
  */
@@ -98,7 +98,7 @@ export function AcademicPassageScreen({
           <div
             className="text-white text-base md:text-2xl font-['Inter',_sans-serif] font-bold tracking-wide cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1.5"
             onClick={onHome}
-           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
         </div>
         <div className="flex items-center gap-1.5 md:gap-3">
           {/* Volume Button */}

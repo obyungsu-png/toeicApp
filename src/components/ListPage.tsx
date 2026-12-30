@@ -36,7 +36,7 @@ export function ListPage({ onBack }: ListPageProps) {
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center space-x-6">
               <div className="flex items-center space-x-3">
-                <div className="text-2xl font-bold text-teal-600">TOEFL100</div>
+                <div className="text-2xl font-bold text-teal-600">TOEIC100</div>
                 <div className="text-sm text-gray-600">Aim for 120</div>
               </div>
               
@@ -50,7 +50,7 @@ export function ListPage({ onBack }: ListPageProps) {
             </div>
             
             <div className="flex items-center space-x-4">
-              <div className="text-sm text-red-500">🔴 2023 TOEFL Exam Guide</div>
+              <div className="text-sm text-red-500">🔴 2023 TOEIC Exam Guide</div>
               <Button variant="outline" size="sm">Login / Register</Button>
             </div>
           </div>
@@ -103,7 +103,7 @@ export function ListPage({ onBack }: ListPageProps) {
             <div className="flex items-start space-x-2">
               <span className="text-red-500 text-sm">⚠</span>
               <div className="text-sm text-red-700">
-                <p>ETS officially restricts public distribution of TPO (TOEFL Practice Online) content. All TPO resources are provided for educational purposes only.</p>
+                <p>ETS officially restricts public distribution of TPO (TOEIC Practice Online) content. All TPO resources are provided for educational purposes only.</p>
                 <p>Currently all TPO materials are publicly available. For any concerns, please contact us for clarification.</p>
               </div>
             </div>

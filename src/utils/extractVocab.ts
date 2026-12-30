@@ -1,7 +1,7 @@
 import type { TPOTest, TPOQuestion, TPOSection } from '../components/ContentManagement';
 import type { SATWord } from '../components/vocaWordSets';
 
-// ─── stopwords (TOEFL/수능/토익 수준에서 제외할 일상어) ────────────────────────
+// ─── stopwords (TOEIC/수능/토익 수준에서 제외할 일상어) ────────────────────────
 const STOPWORDS = new Set<string>([
   // articles, pronouns, prepositions, conjunctions, be-verbs, auxiliaries
   'the','a','an','this','that','these','those','it','its','they','them','their','there',
@@ -52,11 +52,11 @@ export function classifyLevel(word: string): VocabLevel {
   const w = word.toLowerCase();
   const len = w.length;
   // 수능 기출/토플 고난도 키워드 (간단 휴리스틱 — 실제 단어장과 매칭 시 정확도 향상 가능)
-  const toeflHints = /(tion|sion|ment|ness|ity|ible|able|ous|ive|al|ish|ify|ize|ise|ate|struct|scrib|ject|ject|spect|vert|mit|ceive|tain|duct|sume|sume|ject|fer|port|pos|fig|medi|graph|logy|ism|ist)/;
+  const toeicHints = /(tion|sion|ment|ness|ity|ible|able|ous|ive|al|ish|ify|ize|ise|ate|struct|scrib|ject|ject|spect|vert|mit|ceive|tain|duct|sume|sume|ject|fer|port|pos|fig|medi|graph|logy|ism|ist)/;
   const suneungHints = /(ify|ize|ise|ative|ative|ition|ction|ement|ance|ence|able|ible|ous|ful|less|ness|ment|ship|hood|ity|ism|ist|ize|ise|ate|en|ish|ive|al|ic|ical|ory|ary|ine|ate|ity)/;
 
-  if (len >= 9 && toeflHints.test(w)) return '토플';
-  if (len >= 7 && (toeflHints.test(w) || suneungHints.test(w))) return '수능';
+  if (len >= 9 && toeicHints.test(w)) return '토플';
+  if (len >= 7 && (toeicHints.test(w) || suneungHints.test(w))) return '수능';
   if (len >= 5) return '토익';
   return '토익'; // 기본값
 }

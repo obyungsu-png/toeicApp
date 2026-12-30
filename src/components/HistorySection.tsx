@@ -23,9 +23,6 @@ const ReportSection = lazy(() =>
 const QuestionReviewFull = lazy(() =>
   import('./QuestionReviewFull').then(module => ({ default: module.QuestionReviewFull }))
 );
-const WritingReviewHistory = lazy(() =>
-  import('./WritingReviewHistory').then(module => ({ default: module.WritingReviewHistory }))
-);
 
 // Re-export for backward compatibility
 export type { TestResult } from '../types/testResult';
@@ -51,7 +48,7 @@ interface HistorySectionProps {
   onClearPendingReview?: () => void;
 }
 
-type TabType = 'TPO' | 'Test' | 'Training' | 'Wrong Answers' | 'Report' | 'AI 첨삭';
+type TabType = 'TPO' | 'Test' | 'Training' | 'Wrong Answers' | 'Report';
 type NavType = 'records';
 type TimeFilter = 'all' | 'today' | '7days' | '1month' | '3months';
 type StatusFilter = 'all' | 'completed' | 'incomplete';
@@ -117,7 +114,7 @@ export function HistorySection({
   // Question review full screen
   const [showQuestionReview, setShowQuestionReview] = useState(false);
   const [selectedResult, setSelectedResult] = useState<TestResult | null>(null);
-  const [reviewInitialSection, setReviewInitialSection] = useState<'Reading' | 'Listening' | 'Writing' | 'Speaking'>('Reading');
+  const [reviewInitialSection, setReviewInitialSection] = useState<'Reading' | 'Listening'>('Reading');
   const [reviewInitialIndex, setReviewInitialIndex] = useState(0);
   const [reviewInitialModule, setReviewInitialModule] = useState<1 | 2>(1);
 
@@ -183,7 +180,7 @@ export function HistorySection({
   const displayAd = activeAds.length > 0 ? activeAds[0] : null;
   const [isAdModalOpen, setIsAdModalOpen] = useState(false);
 
-  const tabs: TabType[] = ['TPO', 'Test', 'Training', 'Wrong Answers', 'Report', 'AI 첨삭'];
+  const tabs: TabType[] = ['TPO', 'Test', 'Training', 'Wrong Answers', 'Report'];
 
   const timeFilters: { key: TimeFilter; label: string }[] = [
     { key: 'all', label: 'All' },
@@ -218,9 +215,6 @@ export function HistorySection({
       case 'Report':
         filtered = effectiveResults;
         break;
-      case 'AI 첨삭':
-        // AI 첨삭 탭도 별도 전체화면 UI(WritingReviewHistory)로 렌더링 — records 리스트 미사용
-        return [];
       default:
         filtered = effectiveResults;
     }
@@ -286,12 +280,12 @@ export function HistorySection({
     // 섹션 + 선택적 " - Module N" 접미사 유지:
     //   "TPO ... - Reading"           → "TPO N - Reading"
     //   "TPO ... - Reading - Module 1" → "TPO N - Reading - Module 1"
-    const sectionMatch = r.testName.match(/(\s*-\s*(Reading|Listening|Writing|Speaking)(?:\s*-\s*Module\s*[12])?)\s*$/i);
+    const sectionMatch = r.testName.match(/(\s*-\s*(Reading|Listening)(?:\s*-\s*Module\s*[12])?)\s*$/i);
     return `${type} ${displayNum}${sectionMatch ? sectionMatch[1] : ''}`;
   };
 
   const displayRecords: DisplayRecord[] = useMemo(() => {
-    const allSections = ['Reading', 'Listening', 'Writing', 'Speaking'];
+    const allSections = ['Reading', 'Listening'];
 
     // 단일 TestResult → 섹션별 스코어 계산 (기존 로직 유지, module 인지 반영)
     const computeSectionForCategory = (r: TestResult, s: string): DisplayRecord['sections'][number] => {
@@ -516,7 +510,6 @@ export function HistorySection({
       case 'Training': return effectiveResults.filter(r => r.type === 'Training').length;
       case 'Wrong Answers': return effectiveResults.filter(r => r.wrongAnswers && r.wrongAnswers.length > 0).length;
       case 'Report': return 0;
-      case 'AI 첨삭': return 0; // Supabase에서 별도 fetch — 여기서 카운트하지 않음
       default: return 0;
     }
   };
@@ -532,7 +525,7 @@ export function HistorySection({
       const date = new Date(dateStr);
       return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     };
-    const message = `[${shareConfig.parentName || 'Parent'}]\n\nStudent's TOEFL test result:\n\nTest: ${result.testName}\nScore: ${result.score}\nAccuracy: ${result.correctAnswers}/${result.totalQuestions} (${Math.round((result.correctAnswers / result.totalQuestions) * 100)}%)\nDate: ${formatDate(result.date)}\n\n- TOEFL TPO Practice Platform`;
+    const message = `[${shareConfig.parentName || 'Parent'}]\n\nStudent's TOEIC test result:\n\nTest: ${result.testName}\nScore: ${result.score}\nAccuracy: ${result.correctAnswers}/${result.totalQuestions} (${Math.round((result.correctAnswers / result.totalQuestions) * 100)}%)\nDate: ${formatDate(result.date)}\n\n- TOEIC TPO Practice Platform`;
     let shareMethod = [];
     if (shareConfig.wechatEnabled) shareMethod.push('WeChat');
     if (shareConfig.smsEnabled) shareMethod.push('SMS');
@@ -547,8 +540,6 @@ export function HistorySection({
     const sec = (result.category as any) ||
       (result.testName.includes('Reading') ? 'Reading'
       : result.testName.includes('Listening') ? 'Listening'
-      : result.testName.includes('Speaking') ? 'Speaking'
-      : result.testName.includes('Writing') ? 'Writing'
       : 'Reading');
     setReviewInitialSection(sec);
     setReviewInitialIndex(0);
@@ -785,14 +776,6 @@ export function HistorySection({
                   />
                 </Suspense>
               </div>
-            ) : activeTab === 'AI 첨삭' ? (
-              <Suspense fallback={<div className="p-6 text-center text-gray-500">Loading AI 첨삭 히스토리...</div>}>
-                <WritingReviewHistory
-                  themeColor={themeColor}
-                  isLoggedIn={isLoggedIn}
-                  onRequestLogin={onRequestLogin}
-                />
-              </Suspense>
             ) : (
               <>
                 {/* Filters */}
@@ -854,7 +837,7 @@ export function HistorySection({
                                   <span
                                     className="px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
                                     style={{ backgroundColor: themeColor }}
-                                    title="4영역 종합 밴드 (2026 New TOEFL)"
+                                    title="4영역 종합 밴드 (2026 New TOEIC)"
                                   >
                                     Overall {overallInfo.overall} / 6.0
                                   </span>
@@ -952,14 +935,6 @@ export function HistorySection({
                 />
               </Suspense>
             </div>
-          ) : activeTab === 'AI 첨삭' ? (
-            <Suspense fallback={<div className="p-6 text-center text-gray-500">Loading AI 첨삭 히스토리...</div>}>
-              <WritingReviewHistory
-                themeColor={themeColor}
-                isLoggedIn={isLoggedIn}
-                onRequestLogin={onRequestLogin}
-              />
-            </Suspense>
           ) : (
             <>
               {/* Filters */}
@@ -1036,7 +1011,7 @@ export function HistorySection({
                                       <span
                                         className="px-2.5 py-1 rounded-full text-xs font-bold text-white shadow-sm"
                                         style={{ backgroundColor: themeColor }}
-                                        title="4영역 종합 밴드 (2026 New TOEFL)"
+                                        title="4영역 종합 밴드 (2026 New TOEIC)"
                                       >
                                         Overall {overallInfo.overall} / 6.0
                                       </span>

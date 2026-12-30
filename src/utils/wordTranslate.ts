@@ -19,7 +19,7 @@ function isKorean(text: string): boolean {
 
 /* ---------------- 캐시 ---------------- */
 
-const CACHE_KEY = 'toefl_word_translate_cache_v1';
+const CACHE_KEY = 'toeic_word_translate_cache_v1';
 const CACHE_LIMIT = 500;
 
 type CacheEntry = WordTranslation;

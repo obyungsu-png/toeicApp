@@ -498,7 +498,7 @@ function Background4() {
     <div className="absolute bg-[#edf1fd] box-border content-stretch flex flex-col items-start justify-start left-2.5 min-h-8 pl-9 pr-[5px] py-0 rounded-[8px] top-[104px]" data-name="Background">
       <div className="absolute bg-no-repeat bg-size-[100%_100%] bg-top-left left-2 size-5 top-[5px]" data-name="Image" style={{ backgroundImage: `url('${imgImage1}')` }} />
       <div className="flex flex-col font-['Inter:Regular',_'Noto_Sans_JP:Regular',_'Noto_Sans_SC:Regular',_sans-serif] font-normal justify-center leading-[32px] not-italic relative shrink-0 text-[#c30000] text-[13.891px] text-nowrap whitespace-pre">
-        <p className="mb-0">托福官方每年发布的TPO（TOEFL Practice Online）是往年真题，不会再次出现在正式考试中，非常适合初学者进行基础练习。</p>
+        <p className="mb-0">托福官方每年发布的TPO（TOEIC Practice Online）是往年真题，不会再次出现在正式考试中，非常适合初学者进行基础练习。</p>
         <p>目前所有TPO阅读部分均已更新，与2023年改革后的考试形式完全一致：每套题包含两篇文章，每篇文章10道题目</p>
       </div>
     </div>

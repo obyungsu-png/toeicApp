@@ -457,7 +457,7 @@ export function SATVocaTest({ testInfo, onExit, onSaveResult }: SATVocaTestProps
             }
           });
           onSaveResult({
-            testName: 'TOEFL 어휘 테스트',
+            testName: 'TOEIC 어휘 테스트',
             section: 'Vocabulary',
             date: new Date().toISOString().split('T')[0],
             score: Math.round((correct / questions.length) * 100),
@@ -836,7 +836,7 @@ export function SATVocaTest({ testInfo, onExit, onSaveResult }: SATVocaTestProps
         <div className="flex items-center justify-between mb-3 sm:mb-6">
           <div className="flex flex-col">
             <h1 className="text-2xl font-bold" style={{ color: themeColor }}>
-              TOEFL 어휘 테스트
+              TOEIC 어휘 테스트
             </h1>
             {testInfo.dayLabel && (
               <span

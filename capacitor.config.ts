@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.allmyexam.toefl',
-  appName: 'TOEFL Practice',
+  appId: 'com.allmyexam.toeic',
+  appName: 'TOEIC Practice',
   webDir: 'build'
 };
 

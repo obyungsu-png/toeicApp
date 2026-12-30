@@ -54,7 +54,7 @@ export function VocabularyManagement({
   onUpdateDay: propsOnUpdateDay,
   onDeleteDay: propsOnDeleteDay
 }: VocabularyManagementProps) {
-  const [activeTab, setActiveTab] = useState<'toefl-easy' | 'toefl-hard' | 'etymology' | 'custom' | 'junior'>('toefl-easy');
+  const [activeTab, setActiveTab] = useState<'toeic-easy' | 'toeic-hard' | 'etymology' | 'custom' | 'junior'>('toeic-easy');
   const [selectedDay, setSelectedDay] = useState<number>(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
@@ -264,7 +264,7 @@ export function VocabularyManagement({
       grouped[day] = [];
     }
 
-    // 모든 탭(custom, etymology, toefl-easy, toefl-hard)에서 dayNumber 필드 기반 그룹화
+    // 모든 탭(custom, etymology, toeic-easy, toeic-hard)에서 dayNumber 필드 기반 그룹화
     words.forEach(word => {
       const dayNum = (word as any).dayNumber || 1; // Default to DAY 1 if no dayNumber
       if (!grouped[dayNum]) {
@@ -460,8 +460,8 @@ export function VocabularyManagement({
     const tabLabel =
       activeTab === 'custom' ? '기출단어'
       : activeTab === 'etymology' ? '어원'
-      : activeTab === 'toefl-easy' ? 'TOEFL 어휘 vol.1'
-      : activeTab === 'toefl-hard' ? 'TOEFL 어휘 vol.2'
+      : activeTab === 'toeic-easy' ? 'TOEIC 어휘 vol.1'
+      : activeTab === 'toeic-hard' ? 'TOEIC 어휘 vol.2'
       : activeTab;
 
     if (!confirm(`⚠️ [${tabLabel}] 탭의 모든 단어를 삭제하고 DAY 1 ~ DAY 50 만 남깁니다.\n\n이 작업은 되돌릴 수 없습니다. 정말 진행할까요?`)) {
@@ -726,8 +726,8 @@ export function VocabularyManagement({
         // Normalize all words before uploading
         const normalizedWords = parsedWords.map(word => normalizeWord(word));
 
-        // For custom, etymology, toefl-easy, junior tabs, upload all words to the selected day without splitting
-        if (activeTab === 'custom' || activeTab === 'etymology' || activeTab === 'toefl-easy' || activeTab === 'junior') {
+        // For custom, etymology, toeic-easy, junior tabs, upload all words to the selected day without splitting
+        if (activeTab === 'custom' || activeTab === 'etymology' || activeTab === 'toeic-easy' || activeTab === 'junior') {
           // No limit - upload all words to the target day
           const response = await fetch(`${serverUrl}/vocabulary-bulk/${activeTab}`, {
             method: 'POST',
@@ -752,8 +752,8 @@ export function VocabularyManagement({
           setBulkUploadText('');
           setShowBulkUpload(false);
         } else {
-          // For TOEFL tabs: vol.2 (toefl-hard) uses 50 words per day, others use 40
-          const wordsPerDay = activeTab === 'toefl-hard' ? 50 : 40;
+          // For TOEIC tabs: vol.2 (toeic-hard) uses 50 words per day, others use 40
+          const wordsPerDay = activeTab === 'toeic-hard' ? 50 : 40;
 
           // Check if more than wordsPerDay - if so, split into multiple days
           if (normalizedWords.length > wordsPerDay) {
@@ -855,9 +855,9 @@ export function VocabularyManagement({
             return;
           }
           
-          // No limit for custom, etymology, toefl-easy, junior; 50 for vol.2
+          // No limit for custom, etymology, toeic-easy, junior; 50 for vol.2
           const wordsPerDay =
-            activeTab === 'custom' || activeTab === 'etymology' || activeTab === 'toefl-easy' || activeTab === 'junior' ? 10000 :
+            activeTab === 'custom' || activeTab === 'etymology' || activeTab === 'toeic-easy' || activeTab === 'junior' ? 10000 :
             50;
           
           // Distribute words
@@ -999,31 +999,31 @@ export function VocabularyManagement({
         {/* Vocabulary Type Tabs */}
         <div className="flex gap-2 border-b-2 border-gray-200 overflow-x-auto scrollbar-hide">
           <button
-            onClick={() => setActiveTab('toefl-easy')}
+            onClick={() => setActiveTab('toeic-easy')}
             className={`px-4 py-2 font-bold transition-all whitespace-nowrap ${
-              activeTab === 'toefl-easy'
+              activeTab === 'toeic-easy'
                 ? 'border-b-4 -mb-0.5 text-blue-600'
                 : 'text-gray-500 hover:text-gray-700'
             }`}
             style={{
-              borderColor: activeTab === 'toefl-easy' ? '#3B82F6' : 'transparent',
+              borderColor: activeTab === 'toeic-easy' ? '#3B82F6' : 'transparent',
             }}
           >
-            <span className="hidden sm:inline">TOEFL 어휘 학습 vol.1</span>
+            <span className="hidden sm:inline">TOEIC 어휘 학습 vol.1</span>
             <span className="sm:hidden">어휘 vol.1</span>
           </button>
           <button
-            onClick={() => setActiveTab('toefl-hard')}
+            onClick={() => setActiveTab('toeic-hard')}
             className={`px-4 py-2 font-bold transition-all whitespace-nowrap ${
-              activeTab === 'toefl-hard'
+              activeTab === 'toeic-hard'
                 ? 'border-b-4 -mb-0.5 text-blue-600'
                 : 'text-gray-500 hover:text-gray-700'
             }`}
             style={{
-              borderColor: activeTab === 'toefl-hard' ? '#3B82F6' : 'transparent',
+              borderColor: activeTab === 'toeic-hard' ? '#3B82F6' : 'transparent',
             }}
           >
-            <span className="hidden sm:inline">TOEFL 어휘 학습 vol.2</span>
+            <span className="hidden sm:inline">TOEIC 어휘 학습 vol.2</span>
             <span className="sm:hidden">어휘 vol.2</span>
           </button>
           <button
@@ -1072,10 +1072,10 @@ export function VocabularyManagement({
         
         {/* Tab Description */}
         <p className="text-white/80 text-sm mt-2">
-          {activeTab === 'toefl-easy' 
-            ? 'TOEFL 필수 어휘 50일 과정을 관리합니다. (vol.1)' 
-            : activeTab === 'toefl-hard'
-            ? 'TOEFL 고급 어휘 50일 과정을 관리합니다. (vol.2)'
+          {activeTab === 'toeic-easy' 
+            ? 'TOEIC 필수 어휘 50일 과정을 관리합니다. (vol.1)' 
+            : activeTab === 'toeic-hard'
+            ? 'TOEIC 고급 어휘 50일 과정을 관리합니다. (vol.2)'
             : activeTab === 'custom'
             ? '사용자 정의 참고서 영단어를 관리합니다.'
             : activeTab === 'junior'
@@ -1400,7 +1400,7 @@ export function VocabularyManagement({
             <h3 className="text-base sm:text-xl font-medium text-gray-800 truncate">
               {selectedDayName} 단어 목록
               <span className="ml-2 text-xs sm:text-sm text-gray-600">
-                {activeTab === 'toefl-hard'
+                {activeTab === 'toeic-hard'
                   ? `(${currentDayWords.length}/50개)`
                   : `(${currentDayWords.length}개)`
                 }
@@ -2018,18 +2018,18 @@ advocate	옹호하다	to support	support, promote</pre>
                     <p className="text-sm text-blue-700 font-bold mb-2">🚀 3. DAY 범위 자동 분배 (NEW!):</p>
                     <p className="text-xs text-blue-600 mb-2">
                       DAY 10-DAY 20 형식으로 범위를 지정하면 자동 분배
-                      {activeTab === 'toefl-hard' ? ' (vol.2: 50개씩)' : activeTab === 'toefl-easy' ? ' (제한 없음)' : ' (제한 없음)'}
+                      {activeTab === 'toeic-hard' ? ' (vol.2: 50개씩)' : activeTab === 'toeic-easy' ? ' (제한 없음)' : ' (제한 없음)'}
                     </p>
                     <pre className="text-xs font-mono text-gray-700 bg-gray-50 p-2 rounded">DAY 10-DAY 20
 accomplish\t성취하다\tto succeed in doing\tachieve, complete
 accurate\t정확한\tcorrect in all details\tprecise, exact
 adapt\t적응하다\tto adjust\tadjust, modify
-(... {activeTab === 'toefl-hard' ? '500' : '500'}개 단어 ...)</pre>
+(... {activeTab === 'toeic-hard' ? '500' : '500'}개 단어 ...)</pre>
                     <p className="text-xs text-blue-600 mt-2">
-                      ※ 첫 번째 줄에 "DAY 10-DAY 20" 또는 "DAY 10 - 20" 형식으로 입력하면 {activeTab === 'toefl-hard' ? '500개 단어를 자동으로 DAY 10부터 DAY 20까지 50개씩 분배합니다.' : '단어를 자동으로 DAY 10부터 DAY 20까지 분배합니다.'}
+                      ※ 첫 번째 줄에 "DAY 10-DAY 20" 또는 "DAY 10 - 20" 형식으로 입력하면 {activeTab === 'toeic-hard' ? '500개 단어를 자동으로 DAY 10부터 DAY 20까지 50개씩 분배합니다.' : '단어를 자동으로 DAY 10부터 DAY 20까지 분배합니다.'}
                     </p>
                     <p className="text-xs text-blue-600 mt-1">
-                      💡 {activeTab === 'toefl-hard' ? '단어가 50개 미만이면 해당 DAY까지만 채워지고, 넘으면 다음 DAY로 자동 이동합니다.' : 'DAY당 단어 수 제한 없이 자유롭게 입력할 수 있습니다.'}
+                      💡 {activeTab === 'toeic-hard' ? '단어가 50개 미만이면 해당 DAY까지만 채워지고, 넘으면 다음 DAY로 자동 이동합니다.' : 'DAY당 단어 수 제한 없이 자유롭게 입력할 수 있습니다.'}
                     </p>
                   </div>
                   
@@ -2053,7 +2053,7 @@ advocate\t옹호하다\tto support\tsupport, promote</pre>
                   </p>
                   <p className="text-xs text-blue-600 mt-1">
                     💡 <strong>팁 2:</strong> 대량의 단어를 연속된 DAY에 한번에 넣으려면 "DAY 10-DAY 20" 형식을 사용하세요. 
-                    {activeTab === 'toefl-hard' ? ' vol.2는 자동으로 50개씩 분배됩니다!' : ' DAY당 제한 없이 자유롭게 분배됩니다!'}
+                    {activeTab === 'toeic-hard' ? ' vol.2는 자동으로 50개씩 분배됩니다!' : ' DAY당 제한 없이 자유롭게 분배됩니다!'}
                   </p>
                 </div>
               </div>

@@ -271,8 +271,8 @@ export function WritingBuildSentenceBase({
           onClick={onHome}
           className="text-white text-[13px] md:text-2xl font-['Inter',_sans-serif] font-bold tracking-wide hover:opacity-80 transition-opacity"
         >
-          <span className="md:hidden">TOEFL iBT</span>
-          <span className="hidden md:inline">*toefl ibt</span>
+          <span className="md:hidden">TOEIC iBT</span>
+          <span className="hidden md:inline">*toeic ibt</span>
         </button>
 
         <div className="hidden md:flex items-center gap-3">

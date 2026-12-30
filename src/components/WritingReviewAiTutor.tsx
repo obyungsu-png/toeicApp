@@ -129,7 +129,7 @@ const DIMENSION_META: Record<DimensionKey, { label: string; desc: string; priori
 };
 
 // 분량 기준 (2026 토플 공식)
-// 2026 개편 TOEFL Writing Rubric에는 '최대 단어 수 제한'이나 '분량 초과 감점 규정'이
+// 2026 개편 TOEIC Writing Rubric에는 '최대 단어 수 제한'이나 '분량 초과 감점 규정'이
 // 존재하지 않는다. 130단어, 150단어 이상을 적어도 단어 수 초과 자체만으로는 감점되지 않으며,
 // 상한을 넘긴 답안도 다른 답안과 완전히 동일한 기준으로 채점된다.
 // max는 '권장 상한(soft cap)' — UI에 별도 경고를 표시하지 않고, 채점 시에도 감점 사유가 아니다.
@@ -180,7 +180,7 @@ function inferRecipientType(questionData: any): RecipientType {
   if (/\b(customer service|support|manager|department|office|administrator|staff|team|company|business|landlord|housing)\b/.test(haystack)) {
     return 'business';
   }
-  // 기본 — 격식 톤 (TOEFL은 일반적으로 격식이 안전)
+  // 기본 — 격식 톤 (TOEIC은 일반적으로 격식이 안전)
   return 'formal';
 }
 
@@ -358,8 +358,8 @@ function buildRubricPrompt(writingType: WritingType, questionData?: any): string
   const wordRule = WORD_COUNT_RULE[writingType];
   const wordRange = wordRule.max ? `${wordRule.min}~${wordRule.max}단어` : `${wordRule.min}단어 이상`;
 
-  const base = `You are an official ETS TOEFL iBT Writing Evaluator simulating the 2026 e-rater engine.
-너는 2026년 개편 TOEFL iBT Writing 공인 채점관이다. 반드시 아래 [STRICT RULE]을 최우선으로 지켜서 채점한다.
+  const base = `You are an official ETS TOEIC iBT Writing Evaluator simulating the 2026 e-rater engine.
+너는 2026년 개편 TOEIC iBT Writing 공인 채점관이다. 반드시 아래 [STRICT RULE]을 최우선으로 지켜서 채점한다.
 반드시 0.0 ~ 6.0 사이의 점수로 평가하라 (6.0이 만점).
 각 차원별 점수 산출 전, 반드시 학생 글에서 근거 문장을 발췌한 뒤(CoT) 점수를 매기고 피드백을 작성하라.
 
@@ -746,7 +746,7 @@ export function WritingReviewAiTutor({
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isGeneratingModel, setIsGeneratingModel] = useState(false);
   // AI 분석·모범 에세이 생성에 사용할 모델 — 우측 AI 튜터 위젯과 동일한
-  // localStorage 키(toefl_ai_model_pref)를 공유해서 한 곳에서 바꾸면 어디서든 반영됨.
+  // localStorage 키(toeic_ai_model_pref)를 공유해서 한 곳에서 바꾸면 어디서든 반영됨.
   const [selectedAi, setSelectedAiRaw] = useState<AiProvider>(() => readPreferredAiModel());
   const setSelectedAi = (m: AiProvider) => {
     setSelectedAiRaw(m);
@@ -843,7 +843,7 @@ export function WritingReviewAiTutor({
       const wordCount = rewrittenText.trim().split(/\s+/).filter(Boolean).length;
       const lowerText = rewrittenText.toLowerCase();
       const rule = WORD_COUNT_RULE[writingType];
-      // 2026 TOEFL Writing 루브릭: 단어 수 초과는 감점 사유가 아니다.
+      // 2026 TOEIC Writing 루브릭: 단어 수 초과는 감점 사유가 아니다.
       // 상한을 넘긴 답안도 다른 답안과 완전히 동일한 기준으로 채점한다.
       // 최소 단어 수 미달만 과제 미완수로 감점 대상.
       const wordCountStatus = rule.max
@@ -1016,7 +1016,7 @@ ${dims.map(d => `      "${d}": { "score": 숫자(0-6), "feedback": "한국어 �
     setError(null);
     try {
       const taskContext = buildTaskContext(writingType, questionData);
-      const systemPrompt = `너는 TOEFL iBT 만점 작문 전문가다.
+      const systemPrompt = `너는 TOEIC iBT 만점 작문 전문가다.
 2026년 개편 토플 기준 6점 만점 모범 에세이를 작성하라.
 학생의 주장과 논리적 뼈대를 유지하되, 6점 만점 기준 모범 에세이를 작성하라.
 한국어 설명 없이 영어 에세이 본문만 제공. 150-200단어 이내.`;
@@ -1054,7 +1054,7 @@ ${dims.map(d => `      "${d}": { "score": 숫자(0-6), "feedback": "한국어 �
     const dims = getDimensionsFor(writingType);
 
     let text = `═══════════════════════════════════════════════════
-  TOEFL Writing Review Report — ${taskName}
+  TOEIC Writing Review Report — ${taskName}
   발행일: ${date}
   (2026년 개편 토플 국제표준 6점 만점)
 ═══════════════════════════════════════════════════
@@ -1221,7 +1221,7 @@ ${analysis.upgradedText}
 
       const date = new Date().toISOString().slice(0, 10);
       const taskName = writingType === 'email' ? 'Email' : 'Discussion';
-      pdf.save(`TOEFL-Writing-Review-${taskName}-${date}.pdf`);
+      pdf.save(`TOEIC-Writing-Review-${taskName}-${date}.pdf`);
     } catch (err: any) {
       setError('PDF 생성 중 오류가 발생했어요: ' + (err?.message || ''));
     } finally {
@@ -1260,7 +1260,7 @@ ${analysis.upgradedText}
     && rewrittenText.trim().split(/\s+/).filter(Boolean).length >= 30; // 아주 짧은 초안일 때는 경고 안 함
 
   // ── 분량 기준 위반 감지 (UI 경고용) ──
-  // 2026 TOEFL Writing 루브릭: 단어 수 초과는 감점 사유가 아니므로 '위반'으로 분류하지 않는다.
+  // 2026 TOEIC Writing 루브릭: 단어 수 초과는 감점 사유가 아니므로 '위반'으로 분류하지 않는다.
   // 최소 단어 수 미달만 실제 감점 위험(under)으로 표시하며, 상한 초과는 UI에 별도 표시하지 않는다.
   // 초과 텍스트도 다른 답안과 완전히 동일한 기준으로 채점된다.
   const wordCountViolation = useMemo(() => {
@@ -1949,7 +1949,7 @@ function PdfReportContent({
     <div style={{ padding: 32, fontFamily: "'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif", background: '#fff' }}>
       {/* 헤더 */}
       <div style={{ textAlign: 'center', borderBottom: `3px solid ${accent}`, paddingBottom: 12, marginBottom: 16 }}>
-        <div style={{ fontSize: 22, fontWeight: 700, color: accent }}>TOEFL Writing Review Report</div>
+        <div style={{ fontSize: 22, fontWeight: 700, color: accent }}>TOEIC Writing Review Report</div>
         <div style={{ fontSize: 13, color: '#6b7280', marginTop: 4 }}>{taskName} · 발행일 {date}</div>
         <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 2 }}>(2026년 개편 토플 국제표준 6점 만점)</div>
       </div>

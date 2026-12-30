@@ -192,7 +192,7 @@ export function AcademicReadingBuilder({ onSave, testType = 'TPO', testNumber = 
         {previewMode && canPreview && (
           <div className="rounded-lg overflow-hidden border border-gray-300">
             <div className="bg-[#1e6b73] h-10 flex items-center px-4">
-              <span className="text-white font-bold text-sm">*toefl ibt</span>
+              <span className="text-white font-bold text-sm">*toeic ibt</span>
             </div>
             <div className="bg-white p-6 md:p-10">
               <div className="grid md:grid-cols-2 gap-8">

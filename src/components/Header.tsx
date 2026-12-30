@@ -7,7 +7,7 @@ export function Header() {
         <div className="flex justify-between items-center py-4">
           <div className="flex items-center space-x-3">
             <div className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-4 py-2 rounded-lg shadow-lg">
-              <span className="text-xl font-bold">TOEFL</span>
+              <span className="text-xl font-bold">TOEIC</span>
             </div>
             <div>
               <div className="text-xl font-bold text-gray-900">Aim for 120</div>

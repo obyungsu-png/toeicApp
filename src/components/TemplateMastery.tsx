@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { Button } from './ui/button';
 
-// ============== Template Data (2026 NEW TOEFL) ==============
+// ============== Template Data (2026 NEW TOEIC) ==============
 interface Template {
   id: string;
   title: string;
@@ -593,7 +593,7 @@ export function TemplateMastery({ onBack }: { onBack: () => void }) {
                 <Zap className="w-5 h-5 text-[#e67e22]" />
                 2026 신토플 템플릿 뽀개기
               </h1>
-              <p className="text-[11px] md:text-xs text-gray-500">New TOEFL 2026 Template Mastery (Band Score 1-6)</p>
+              <p className="text-[11px] md:text-xs text-gray-500">New TOEIC 2026 Template Mastery (Band Score 1-6)</p>
             </div>
           </div>
         </div>

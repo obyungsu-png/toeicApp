@@ -23,7 +23,6 @@ interface EndListeningScreenProps {
   testBankType: string;
   handleTabChange: (tab: any) => void;
   setActiveTab: React.Dispatch<React.SetStateAction<any>>;
-  setActiveWritingScreen: React.Dispatch<React.SetStateAction<any>>;
   listeningScore?: ScoreData | null;
   testData?: TPOTest | null;
 }
@@ -33,7 +32,6 @@ const EndListeningScreen: React.FC<EndListeningScreenProps> = ({
   testBankType,
   handleTabChange,
   setActiveTab,
-  setActiveWritingScreen,
   listeningScore,
   testData
 }) => {
@@ -67,8 +65,8 @@ const EndListeningScreen: React.FC<EndListeningScreenProps> = ({
   };
 
   // 2026 표: correct/total → Listening raw(0-30) 선형 스케일 → 밴드
-  const toeflEstimate = score ? scaleRawScore('Listening', score.correct, score.total) : 0;
-  const bandScore = convertToBand(toeflEstimate);
+  const toeicEstimate = score ? scaleRawScore('Listening', score.correct, score.total) : 0;
+  const bandScore = convertToBand(toeicEstimate);
 
   // CEFR Level badge
   const getCEFRLevel = (band: number) => {
@@ -95,23 +93,9 @@ const EndListeningScreen: React.FC<EndListeningScreenProps> = ({
                 handleTabChange('Test');
               }
             }}
-           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
         </div>
-        <div className="flex items-center gap-1.5 md:gap-3">
-          {/* Continue to Writing Button */}
-          <button 
-            className="flex items-center gap-2 bg-white border-2 border-[#2d5f8a] rounded-lg px-5 py-2 hover:bg-gray-100 transition-colors"
-            onClick={() => {
-              setShowEndListening(false);
-              setActiveWritingScreen('intro');
-            }}
-          >
-            <span className="text-[#2d5f8a] font-['Inter',_sans-serif] font-semibold text-base">Continue to Writing</span>
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="#2d5f8a">
-              <path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/>
-            </svg>
-          </button>
-        </div>
+        <div className="flex items-center gap-1.5 md:gap-3"></div>
       </div>
 
       {/* Tab */}
@@ -198,7 +182,7 @@ const EndListeningScreen: React.FC<EndListeningScreenProps> = ({
                 </div>
                 <div className="text-center border-x border-gray-100">
                   <p className="text-[10px] text-gray-400 uppercase mb-1">Raw Score</p>
-                  <p className="text-lg font-bold text-[#2d5f8a]">{toeflEstimate}<span className="text-xs text-gray-400"> / 30</span></p>
+                  <p className="text-lg font-bold text-[#2d5f8a]">{toeicEstimate}<span className="text-xs text-gray-400"> / 30</span></p>
                 </div>
                 <div className="text-center">
                   <p className="text-[10px] text-gray-400 uppercase mb-1">Wrong</p>
@@ -223,19 +207,6 @@ const EndListeningScreen: React.FC<EndListeningScreenProps> = ({
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button
-              className="flex items-center justify-center gap-2 bg-[#2d5f8a] text-white rounded-lg px-6 py-3 hover:bg-[#234a6b] transition-colors font-['Inter',_sans-serif] font-semibold shadow-md"
-              onClick={() => {
-                setShowEndListening(false);
-                setActiveWritingScreen('intro');
-              }}
-            >
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-                <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
-              </svg>
-              Continue to Writing Section
-            </button>
             <button
               className="flex items-center justify-center gap-2 bg-white border-2 border-[#2d5f8a] text-[#2d5f8a] rounded-lg px-6 py-3 hover:bg-gray-50 transition-colors font-['Inter',_sans-serif] font-semibold shadow-sm"
               onClick={() => {
@@ -457,7 +428,11 @@ const EndListeningScreen: React.FC<EndListeningScreenProps> = ({
         }}
         onNext={() => {
           setShowEndListening(false);
-          setActiveWritingScreen('intro');
+          if (testBankType === 'tpo') {
+            handleTabChange('TPO');
+          } else {
+            handleTabChange('Test');
+          }
         }}
       />
     </div>

@@ -1,7 +1,7 @@
 import { Card } from "./ui/card";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 
-export function AboutToefl() {
+export function AboutToeic() {
   return (
     <section id="about" className="py-20 bg-gradient-to-br from-gray-50 to-blue-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -10,7 +10,7 @@ export function AboutToefl() {
             Why Choose Our Platform?
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            A professional, efficient, and comprehensive TOEFL preparation solution
+            A professional, efficient, and comprehensive TOEIC preparation solution
           </p>
         </div>
         

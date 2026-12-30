@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { BookOpen, Headphones, MessageSquare, FileText, Mic, Target, BarChart3, X, Volume2, Pause, Play, Check, ChevronRight, Loader2, Lock as LockIcon } from 'lucide-react';
+import { BookOpen, Headphones, MessageSquare, FileText, Target, BarChart3, X, Volume2, Pause, Play, Check, ChevronRight, Loader2, Lock as LockIcon } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { Advertisement } from './AdManagement';
@@ -134,29 +134,18 @@ function QuestionTypeCard({
   );
 }
 
-// Question Types Data by Skill
+// Question Types Data by Skill — TOEIC Part 기반 (Listening Part 1-4, Reading Part 5-7)
 const questionTypesBySkill = {
   Reading: [
-    { id: 'vocabulary', name: 'Complete Words', icon: BookOpen, description: '단어 의미 파악' },
-    { id: 'factual', name: 'Read in Daily Life', icon: FileText, description: '사실 정보 찾기' },
-    { id: 'inference', name: 'Read an Academic Passage', icon: Target, description: '내용 추론' }
+    { id: 'part5', name: 'Part 5', icon: BookOpen, description: '단문 빈칸 채우기' },
+    { id: 'part6', name: 'Part 6', icon: FileText, description: '장문 빈칸 채우기' },
+    { id: 'part7', name: 'Part 7', icon: Target, description: '독해' }
   ],
   Listening: [
-    { id: 'detail', name: 'Listen and Response', icon: FileText, description: '세부 정보 이해' },
-    { id: 'function', name: 'Short Conversation', icon: MessageSquare, description: '발화 기능 파악' },
-    { id: 'attitude', name: 'Announcements', icon: Target, description: '화자 태도 이해' },
-    { id: 'organization', name: 'Academic Talk', icon: BarChart3, description: '내용 구조 파악' }
-  ],
-  Speaking: [
-    { id: 'listen-repeat', name: 'Listen and Repeat', icon: Headphones, description: '듣고 따라 말하기' },
-    { id: 'interview', name: 'Take an Interview', icon: Mic, description: '인터뷰 형식 연습' }
-  ],
-  Writing: [
-    { id: 'build-sentence', name: 'Build a Sentence', icon: FileText, description: '문장 구조 연습' },
-    { id: 'write-email', name: 'Write an Email', icon: MessageSquare, description: '이메일 작성 연습' },
-    { id: 'academic-discussion', name: 'Academic Discussion', icon: MessageSquare, description: '학술 토론 작문' },
-    { id: 'essay-structure', name: 'Essay Structure', icon: BarChart3, description: '에세이 구조' },
-    { id: 'paraphrasing', name: 'Paraphrasing', icon: BookOpen, description: '문장 바꿔쓰기' }
+    { id: 'part1', name: 'Part 1', icon: Headphones, description: '사진 묘사' },
+    { id: 'part2', name: 'Part 2', icon: MessageSquare, description: '질의 응답' },
+    { id: 'part3', name: 'Part 3', icon: MessageSquare, description: '짧은 대화' },
+    { id: 'part4', name: 'Part 4', icon: BarChart3, description: '설명문' }
   ],
   Vocabulary: [
     { id: 'vocab-test', name: 'Vocabulary Test', icon: BookOpen, description: '어휘 테스트' },
@@ -176,8 +165,8 @@ export function QuestionTypesSection({
   onSaveConfig,
   practiceResults = []
 }: { 
-  activeSkill: 'Listening' | 'Reading' | 'Writing' | 'Speaking' | 'Vocabulary';
-  setActiveSkill: (skill: 'Listening' | 'Reading' | 'Writing' | 'Speaking' | 'Vocabulary') => void;
+  activeSkill: 'Listening' | 'Reading' | 'Vocabulary';
+  setActiveSkill: (skill: 'Listening' | 'Reading' | 'Vocabulary') => void;
   lmsContents?: LMSContent[];
   onTrainingStateChange?: (isTraining: boolean) => void;
   advertisements?: Advertisement[];
@@ -186,7 +175,7 @@ export function QuestionTypesSection({
   onSaveConfig?: (config: any) => void;
   practiceResults?: any[];
 }) {
-  const skills: ('Listening' | 'Reading' | 'Writing' | 'Speaking' | 'Vocabulary')[] = ['Reading', 'Listening', 'Writing', 'Speaking', 'Vocabulary'];
+  const skills: ('Listening' | 'Reading' | 'Vocabulary')[] = ['Reading', 'Listening', 'Vocabulary'];
   const currentQuestionTypes = questionTypesBySkill[activeSkill];
   const [showDayTrainingInterface, setShowDayTrainingInterface] = useState(false);
   const [selectedQuestionType, setSelectedQuestionType] = useState<string>('');
@@ -309,7 +298,7 @@ export function QuestionTypesSection({
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-4 md:py-6">
         {/* Header */}
         <div className="mb-4 md:mb-6">
-          <h1 className="text-xl md:text-2xl font-medium text-gray-800 mb-1 md:mb-2">TOEFL Question Types</h1>
+          <h1 className="text-xl md:text-2xl font-medium text-gray-800 mb-1 md:mb-2">TOEIC Question Types</h1>
           <p className="text-sm md:text-base text-gray-600">다양한 문제 유형별로 체계적인 훈련을 받으세요.</p>
         </div>
 
@@ -317,7 +306,7 @@ export function QuestionTypesSection({
         <div className="mb-4 md:mb-6">
           <div className="flex gap-1.5 md:gap-3 items-center">
             {/* Skill Tabs */}
-            <div className="grid grid-cols-5 gap-1.5 md:flex md:gap-3 flex-1 min-w-0">
+            <div className="grid grid-cols-3 gap-1.5 md:flex md:gap-3 flex-1 min-w-0">
               {skills.map((skill) => (
                 <button
                   key={skill}
@@ -339,10 +328,8 @@ export function QuestionTypesSection({
         <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-6 mb-4 md:mb-6">
           <h2 className="text-lg md:text-xl font-medium text-[#2d5a5d] mb-2 md:mb-3">{activeSkill} Question Types</h2>
           <p className="text-gray-700 leading-relaxed">
-            {activeSkill === 'Reading' && '학술적 지문을 읽고 이해하는 능력을 평가합니다.'}
-            {activeSkill === 'Listening' && '강의와 대화를 듣고 이해하는 능력을 평가합니다.'}
-            {activeSkill === 'Speaking' && '영어로 효과적으로 말하는 능력을 평가합니다.'}
-            {activeSkill === 'Writing' && '학술적 주제에 대해 영어로 글을 쓰는 능력을 평가합니다.'}
+            {activeSkill === 'Reading' && '파트별 독해(빈칸 채우기·독해) 능력을 평가합니다.'}
+            {activeSkill === 'Listening' && '파트별 듣기(사진 묘사·질의 응답·대화·설명문) 능력을 평가합니다.'}
           </p>
         </div>
 

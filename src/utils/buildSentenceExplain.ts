@@ -98,7 +98,7 @@ export async function fetchBuildSentenceExplanation(
   const distractors = draggableWords.filter(w => !correctTokens.has(w.toLowerCase()));
 
   const systemPrompt = [
-    '너는 TOEFL Writing Build-a-Sentence 문제의 짧은 한국어 해설 전문가다.',
+    '너는 TOEIC Writing Build-a-Sentence 문제의 짧은 한국어 해설 전문가다.',
     '학생이 어렵게 느끼는 문법 포인트만 콕 집어서 아주 짧게 요약해준다.',
     '',
     '반드시 다음 형식 지침을 따르라:',

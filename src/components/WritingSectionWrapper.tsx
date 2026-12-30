@@ -427,15 +427,15 @@ export function WritingSectionWrapper({
   // Hardware/browser Back button (dispatched from App.tsx) reuses this same goBack
   useEffect(() => {
     const handler = () => goBack();
-    window.addEventListener('toefl:hardware-back', handler);
-    return () => window.removeEventListener('toefl:hardware-back', handler);
+    window.addEventListener('toeic:hardware-back', handler);
+    return () => window.removeEventListener('toeic:hardware-back', handler);
   }, [screen]);
 
   // Hardware/browser Forward button (dispatched from App.tsx) reuses this same goNext
   useEffect(() => {
     const handler = () => goNext();
-    window.addEventListener('toefl:hardware-forward', handler);
-    return () => window.removeEventListener('toefl:hardware-forward', handler);
+    window.addEventListener('toeic:hardware-forward', handler);
+    return () => window.removeEventListener('toeic:hardware-forward', handler);
   }, [screen]);
 
   const handleRestore = () => {

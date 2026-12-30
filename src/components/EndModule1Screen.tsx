@@ -47,8 +47,8 @@ const EndModule1Screen: React.FC<EndModule1ScreenProps> = ({
   const percentage = score ? Math.round((score.correct / score.total) * 100) : 0;
 
   // 2026 표: correct/total → Reading raw(0-22) 선형 스케일 → 밴드 (M1 단독은 참고용)
-  const toeflEstimate = score ? scaleRawScore('Reading', score.correct, score.total) : 0;
-  const bandScore = convertToBand(toeflEstimate);
+  const toeicEstimate = score ? scaleRawScore('Reading', score.correct, score.total) : 0;
+  const bandScore = convertToBand(toeicEstimate);
   const cefrLevel = getCEFRLevel(bandScore);
 
   const handleHome = () => {
@@ -123,12 +123,12 @@ const EndModule1Screen: React.FC<EndModule1ScreenProps> = ({
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">Raw Score</p>
-                  <p className="text-xl font-bold text-[#1e6b73]">{toeflEstimate}</p>
+                  <p className="text-xl font-bold text-[#1e6b73]">{toeicEstimate}</p>
                   <p className="text-[10px] text-gray-400">/ 22</p>
                 </div>
               </div>
 
-              {/* 2026 New TOEFL Note */}
+              {/* 2026 New TOEIC Note */}
               <p className="mt-3 pt-3 border-t border-gray-200 text-[10px] text-gray-400 text-center">
                 * 2026 신토플: Reading Band Score (Module 1 of 2)
               </p>

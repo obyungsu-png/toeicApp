@@ -30,7 +30,7 @@ export function SectionCompletionScreen({
           <svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/>
           </svg>
-          <span>*toefl ibt</span>
+          <span>*toeic ibt</span>
         </button>
         <div className="flex items-center gap-2">
           <button type="button" className="px-4 py-2 border border-white rounded-lg text-white font-semibold" onClick={onBack}>Back</button>

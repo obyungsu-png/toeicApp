@@ -47,7 +47,7 @@ function words(s: string): string[] {
     .toLowerCase().replace(/[^a-z0-9'’]+/g, ' ').trim().split(/\s+/).filter(Boolean);
 }
 
-const SYSTEM_PROMPT = `You split TOEFL listening scripts into speaker turns.
+const SYSTEM_PROMPT = `You split TOEIC listening scripts into speaker turns.
 Return ONLY JSON: {"lines":[{"speaker":"Narrator|Man|Woman|Professor|Lecturer|Announcer","text":"..."}]}
 Rules:
 - Copy the original words EXACTLY. Never add, remove, fix or reorder words. Only decide where each speaker's turn starts.

@@ -135,7 +135,7 @@ export function ListeningM2Wrapper({
     }
   };
 
-  // 정답(라디오) 선택 시 3초 뒤 자동 다음 문제 — 실제 TOEFL 리스닝 흐름 (리뷰 포함)
+  // 정답(라디오) 선택 시 3초 뒤 자동 다음 문제 — 실제 TOEIC 리스닝 흐름 (리뷰 포함)
   // 이 래퍼가 렌더링하는 문제 화면 내부의 라디오에만 반응하도록 범위 제한
   const flowRef = useRef<HTMLDivElement>(null);
   const autoNextTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -157,15 +157,15 @@ export function ListeningM2Wrapper({
   // Hardware/browser Back button (dispatched from App.tsx) reuses this same goBack
   useEffect(() => {
     const handler = () => goBack();
-    window.addEventListener('toefl:hardware-back', handler);
-    return () => window.removeEventListener('toefl:hardware-back', handler);
+    window.addEventListener('toeic:hardware-back', handler);
+    return () => window.removeEventListener('toeic:hardware-back', handler);
   }, [screen]);
 
   // Hardware/browser Forward button (dispatched from App.tsx) reuses this same goNext
   useEffect(() => {
     const handler = () => goNext();
-    window.addEventListener('toefl:hardware-forward', handler);
-    return () => window.removeEventListener('toefl:hardware-forward', handler);
+    window.addEventListener('toeic:hardware-forward', handler);
+    return () => window.removeEventListener('toeic:hardware-forward', handler);
   }, [screen]);
 
   const handleRestore = () => {

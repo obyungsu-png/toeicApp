@@ -107,7 +107,7 @@ export function SpeakingQ1({ onNext, onHome, imageUrl, introAudioUrl, introText,
           <div
             className="text-white text-base md:text-2xl font-['Inter',_sans-serif] font-bold tracking-wide cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1.5"
             onClick={onHome}
-           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
         </div>
         <div className="flex items-center gap-1.5 md:gap-3">
           <button
@@ -152,7 +152,7 @@ export function SpeakingQ1({ onNext, onHome, imageUrl, introAudioUrl, introText,
       {/* Main Content */}
       <div className="flex-1 overflow-auto bg-white p-4 md:p-12">
         <div className="max-w-5xl mx-auto">
-          {/* 실제 TOEFL처럼: Start/Review 모두 동일한 고정 안내 문구를 사진 위에 표시.
+          {/* 실제 TOEIC처럼: Start/Review 모두 동일한 고정 안내 문구를 사진 위에 표시.
               따라 말할 문장 자체는 노출하지 않음. */}
           <h1 className="text-lg md:text-2xl font-bold text-gray-900 mb-4 md:mb-8 text-center">
             Listen and repeat only once.

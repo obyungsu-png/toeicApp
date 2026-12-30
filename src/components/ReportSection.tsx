@@ -109,7 +109,7 @@ Section Performance
 ━━━━━━━━━━━━━━━━${categoryDetails}
 ${messageToParent.trim() ? `\n━━━━━━━━━━━━━━━━\nStudent Message\n━━━━━━━━━━━━━━━━\n${messageToParent.trim()}` : ''}
 
-- TOEFL TPO Practice Platform`;
+- TOEIC TPO Practice Platform`;
   };
 
   // Share handlers
@@ -124,7 +124,7 @@ ${messageToParent.trim() ? `\n━━━━━━━━━━━━━━━━\n
 
   const handleShareEmail = (monthData: MonthData) => {
     const text = buildShareMessage(monthData);
-    const subject = encodeURIComponent(`${monthData.month} TOEFL Study Report`);
+    const subject = encodeURIComponent(`${monthData.month} TOEIC Study Report`);
     const body = encodeURIComponent(text);
     window.open(`mailto:?subject=${subject}&body=${body}`);
     toast.success('Opening email app.');

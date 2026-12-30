@@ -5,7 +5,7 @@ interface Module1DetailsScreenProps {
   setShowModule1Details: React.Dispatch<React.SetStateAction<boolean>>;
   setShowModule1Intro: React.Dispatch<React.SetStateAction<boolean>>;
   setShowReadingSection: React.Dispatch<React.SetStateAction<boolean>>;
-  setShowToeflTest: React.Dispatch<React.SetStateAction<boolean>>;
+  setShowToeicTest: React.Dispatch<React.SetStateAction<boolean>>;
   testBankType: string;
   handleTabChange: (tab: any) => void;
   setShowFillBlanksTest: React.Dispatch<React.SetStateAction<boolean>>;
@@ -15,7 +15,7 @@ const Module1DetailsScreen: React.FC<Module1DetailsScreenProps> = ({
   setShowModule1Details,
   setShowModule1Intro,
   setShowReadingSection,
-  setShowToeflTest,
+  setShowToeicTest,
   testBankType,
   handleTabChange,
   setShowFillBlanksTest,
@@ -33,14 +33,14 @@ const Module1DetailsScreen: React.FC<Module1DetailsScreenProps> = ({
               setShowModule1Details(false);
               setShowModule1Intro(false);
               setShowReadingSection(false);
-              setShowToeflTest(false);
+              setShowToeicTest(false);
               if (testBankType === 'tpo') {
                 handleTabChange('TPO');
               } else {
                 handleTabChange('Test');
               }
             }}
-           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
         </div>
       </div>
 
@@ -95,7 +95,7 @@ const Module1DetailsScreen: React.FC<Module1DetailsScreenProps> = ({
           setShowModule1Details(false);
           setShowModule1Intro(false);
           setShowReadingSection(false);
-          setShowToeflTest(false);
+          setShowToeicTest(false);
           if (testBankType === 'tpo') {
             handleTabChange('TPO');
           } else {

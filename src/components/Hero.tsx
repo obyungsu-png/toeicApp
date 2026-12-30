@@ -21,7 +21,7 @@ export function Hero({ onStartLearning }: HeroProps) {
           <div className="space-y-8">
             <div className="space-y-6">
               <h1 className="text-4xl lg:text-6xl font-bold text-gray-900 leading-tight">
-                TOEFL TPO
+                TOEIC TPO
                 <br />
                 <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
                   Online Practice Platform
@@ -31,7 +31,7 @@ export function Hero({ onStartLearning }: HeroProps) {
               <div className="space-y-4 text-lg text-gray-700">
                 <div className="flex items-center space-x-3">
                   <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                  <span>TOEFL TPO 1-75 Online Practice Tests</span>
+                  <span>TOEIC TPO 1-75 Online Practice Tests</span>
                 </div>
                 <div className="flex items-center space-x-3">
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
@@ -81,12 +81,12 @@ export function Hero({ onStartLearning }: HeroProps) {
             <div 
               className="bg-white rounded-2xl shadow-2xl p-6 border animate-[float_5s_ease-in-out_infinite]"
             >
-              {/* Mock TOEFL Interface */}
+              {/* Mock TOEIC Interface */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between border-b pb-3">
                   <div className="flex items-center space-x-2">
                     <div className="bg-blue-500 text-white px-3 py-1 rounded text-sm font-medium">
-                      TOEFL iBT
+                      TOEIC iBT
                     </div>
                     <span className="text-sm text-gray-500">Real Exam Interface</span>
                   </div>

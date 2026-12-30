@@ -8,7 +8,7 @@ const sections = [
     duration: "54-72 min",
     questions: "30-40 Q",
     features: [
-      "Fully simulated TOEFL iBT exam interface",
+      "Fully simulated TOEIC iBT exam interface",
       "TPO 1-75 original/adapted question practice",
       "Articles organized by difficulty level"
     ],
@@ -84,7 +84,7 @@ export function TestSections() {
             {/* Right Content */}
             <div className="flex-1 flex items-center justify-between">
               <div className="flex-1">
-                <h3 className="text-[#2d5a5d] mb-1">TOEFL Full-Length Practice Test Program</h3>
+                <h3 className="text-[#2d5a5d] mb-1">TOEIC Full-Length Practice Test Program</h3>
                 <p className="text-gray-600 text-sm">
                   Experience mock exams in the same environment as the real test. Perfect your time management and build test-taking skills.
                 </p>
@@ -142,7 +142,7 @@ export function TestSections() {
               <div className="space-y-4 text-gray-700">
                 <div className="flex items-center space-x-3">
                   <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                  <span>Fully simulated TOEFL iBT exam interface</span>
+                  <span>Fully simulated TOEIC iBT exam interface</span>
                 </div>
                 <div className="flex items-center space-x-3">
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>

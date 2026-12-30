@@ -202,7 +202,7 @@ export function ReadingTestEngine({
         onBack={goBack}
         setShowFillBlanksTest={() => {}}
         setShowReadingSection={(v: any) => { if (!v) onHome(); }}
-        setShowToeflTest={() => {}}
+        setShowToeicTest={() => {}}
         setShowReadNoticeTest={() => {}}
         setShowModule1Details={() => {}}
         currentTest={currentTest}

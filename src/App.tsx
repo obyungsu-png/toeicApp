@@ -8,7 +8,7 @@ import imgImage1 from "figma:asset/e17945b43c2743639bcbfa961f9b9c7b697fb93e.png"
 import imgImage2 from "figma:asset/7615d3db1985346bf3765462a56a60209586cceb.png";
 import searchIcon from 'figma:asset/ab6582843d6eb491acced5759e69c588ae59039e.png';
 import zooMapImage from 'figma:asset/68cfb904670a085b88221992ab3b674e458ae5d2.png';
-import { BookOpen, ClipboardCheck, LayoutGrid, GraduationCap, Clock, Zap, Home, ChevronLeft, ChevronRight, KeyRound } from 'lucide-react';
+import { BookOpen, ClipboardCheck, LayoutGrid, GraduationCap, Clock, Zap, Home, ChevronLeft, ChevronRight, KeyRound, Phone, Globe, ChevronDown } from 'lucide-react';
 import { ChangePasswordModal } from './components/PasswordTools';
 import { Toaster, toast } from './components/ui/sonner';
 import type { LMSContent } from './components/LMSSection';
@@ -28,41 +28,29 @@ import { VocabularyDay } from './components/VocabularyManagement';
 import { Student, VocabularyScore } from './components/StudentManagement';
 import type { M1Screen } from './components/ListeningM1Screens';
 import type { M2Screen } from './components/ListeningM2Wrapper';
-import type { WritingScreen } from './components/WritingSectionWrapper';
-import type { SpeakingScreen } from './components/SpeakingSectionWrapper';
 // 시험 흐름 lazy 청크 — import 함수를 변수로 보관해 preload에 재사용
 // (어느 진입 경로로 들어와도 청크가 미리 로드돼 있어 Suspense 조기 발동(React #426)을 방지)
 const importListeningM1 = () => import('./components/ListeningM1Screens');
 const importListeningM2 = () => import('./components/ListeningM2Wrapper');
-const importWritingWrapper = () => import('./components/WritingSectionWrapper');
-const importSpeakingWrapper = () => import('./components/SpeakingSectionWrapper');
 const importEndListening = () => import('./components/EndListeningScreen');
-const importEndWriting = () => import('./components/EndWritingScreen');
-const importEndSpeaking = () => import('./components/EndSpeakingScreen');
 const importFinalResult = () => import('./components/FinalResultScreen');
 const importReadingSection = () => import('./components/ReadingSectionScreen');
-const importToeflTest = () => import('./components/ToeflTestScreen');
+const importToeicTest = () => import('./components/ToeicTestScreen');
 
 /** 시험 흐름에서 마운트되는 lazy 청크를 모두 미리 로드 (Suspense 조기 발동 방지) */
 function preloadTestFlowChunks() {
   importListeningM1(); importListeningM2();
-  importWritingWrapper(); importSpeakingWrapper();
-  importEndListening(); importEndWriting(); importEndSpeaking();
-  importFinalResult(); importReadingSection(); importToeflTest();
+  importEndListening();
+  importFinalResult(); importReadingSection(); importToeicTest();
 }
 
 const ListeningM1Wrapper = lazy(() => importListeningM1().then(m => ({ default: m.ListeningM1Wrapper })));
 const ListeningM2Wrapper = lazy(() => importListeningM2().then(m => ({ default: m.ListeningM2Wrapper })));
-const WritingSectionWrapper = lazy(() => importWritingWrapper().then(m => ({ default: m.WritingSectionWrapper })));
-const SpeakingSectionWrapper = lazy(() => importSpeakingWrapper().then(m => ({ default: m.SpeakingSectionWrapper })));
 import { MobileQuestionNav } from './components/MobileQuestionNav';
 import EndModule1Screen from './components/EndModule1Screen';
 import EndModule2Screen from './components/EndModule2Screen';
 const EndListeningScreen = lazy(() => importEndListening());
-const EndWritingScreen = lazy(() => importEndWriting());
-const EndSpeakingScreen = lazy(() => importEndSpeaking());
 import type { SectionScores } from './components/EndSpeakingScreen';
-import type { WritingModelAnswerItem } from './components/EndWritingScreen';
 const FinalResultScreen = lazy(() => importFinalResult());
 import ReadingIntroScreen from './components/ReadingIntroScreen';
 import Module1IntroScreen from './components/Module1IntroScreen';
@@ -71,7 +59,7 @@ import FillBlanksTestScreen from './components/FillBlanksTestScreen';
 import { ReadingTestEngine } from './components/ReadingTestEngine';
 import { ListeningTestEngine } from './components/ListeningTestEngine';
 const ReadingSectionScreen = lazy(() => import('./components/ReadingSectionScreen').then(m => ({ default: m.ReadingSectionScreen })));
-const ToeflTestScreen = lazy(() => import('./components/ToeflTestScreen').then(m => ({ default: m.ToeflTestScreen })));
+const ToeicTestScreen = lazy(() => import('./components/ToeicTestScreen').then(m => ({ default: m.ToeicTestScreen })));
 import { useTestProgress } from './hooks/useTestProgress';
 import { TestProgressRestoreModal } from './components/TestProgressRestoreModal';
 
@@ -85,7 +73,7 @@ import { WelcomeLandingPage } from './components/WelcomeLandingPage';
 import type { TestResult } from './types/testResult';
 import type { ReviewDifficulty, ReviewPatternTrainingRequest, ReviewSection, ReviewVariant } from './components/ReviewAssistantPanel';
 const ReviewAssistantPanel = lazy(() => import('./components/ReviewAssistantPanel').then(m => ({ default: m.ReviewAssistantPanel })));
-import { ToeflAiWidget } from './components/ToeflAiWidget';
+import { ToeicAiWidget } from './components/ToeicAiWidget';
 const ReviewTrainingOverlay = lazy(() => import('./components/ReviewTrainingOverlay').then(m => ({ default: m.ReviewTrainingOverlay })));
 import { ShareConfig } from './components/ShareSettings';
 import { ReadDailyLifeTemplates, renderDailyLifePassage } from './components/ReadDailyLifeTemplates';
@@ -112,12 +100,17 @@ import {
 import { computeChronoDisplayNumbers } from './utils/testLabel';
 import { checkGradingTrigger } from './utils/gradingTrigger';
 
-type TabType = 'Question Types' | 'TPO' | 'Test' | 'History' | 'Board' | 'Training' | 'TOEFL Prep';
-type SkillType = 'Listening' | 'Reading' | 'Writing' | 'Speaking' | 'Vocabulary';
+type TabType = 'Question Types' | 'TPO' | 'Test' | 'History' | 'Board' | 'Training' | 'TOEIC Prep';
+type SkillType = 'Listening' | 'Reading' | 'Vocabulary';
 type TPORange = 'TPO 1-5';
 type TestSetRange = '1-5' | '1-4' | '5-8' | '9-12' | '13-16' | '17-20';
 type TestBankType = 'tpo' | 'test' | 'training';
 type DeferredDataKey = 'history' | 'questionTypes' | 'training' | 'admin';
+
+/** 사용자 요청: TPO/Test 를 앞 10개까지만 노출하고 나머지는 숨김 (CMS 원본 데이터는 유지) */
+const MAX_VISIBLE_TESTS = 10;
+const limitVisibleTests = <T extends { testNumber?: number | null }>(tests: T[]): T[] =>
+  Array.isArray(tests) ? tests.filter(t => Number(t.testNumber ?? 0) <= MAX_VISIBLE_TESTS) : tests;
 
 const TrainingSection = lazy(() =>
   import('./components/TrainingSection').then(module => ({ default: module.TrainingSection }))
@@ -142,7 +135,7 @@ function AppContent() {
 
   // Set document title and favicon on mount
   useEffect(() => {
-    document.title = 'AllMyExam - TOEFL';
+    document.title = 'AllMyExam - TOEIC';
 
     // 시험 흐름 lazy 청크 미리 로드 — 어느 진입 경로로 들어와도 Suspense 조기 발동(React #426) 방지
     preloadTestFlowChunks();
@@ -167,8 +160,8 @@ function AppContent() {
       ctx.quadraticCurveTo(0, 0, r, 0);
       ctx.closePath();
       const grad = ctx.createLinearGradient(0, 0, 64, 64);
-      grad.addColorStop(0, '#00cfe8');
-      grad.addColorStop(1, '#00a5b8');
+      grad.addColorStop(0, '#1a6b3c');
+      grad.addColorStop(1, '#1a4731');
       ctx.fillStyle = grad;
       ctx.fill();
 
@@ -238,17 +231,17 @@ function AppContent() {
   const [activeTPORange, setActiveTPORange] = useState<TPORange>('TPO 1-5');
   const [activeTestSetRange, setActiveTestSetRange] = useState<TestSetRange>('1-5');
   const [testBankType, setTestBankType] = useState<TestBankType>('tpo');
-  const [showToelfTest, setShowToeflTest] = useState(false);
+  const [showToeicTest, setShowToeicTest] = useState(false);
   const [currentTest, setCurrentTest] = useState<{ tpoNumber: number; section: string } | null>(null);
   
   // TPO/Test 중간 이탈 시 incomplete 저장
-  const prevShowToeflTestRef = useRef(false);
+  const prevShowToeicTestRef = useRef(false);
   useEffect(() => {
-    if (prevShowToeflTestRef.current && !showToelfTest) {
+    if (prevShowToeicTestRef.current && !showToeicTest) {
       saveIncompleteIfNeeded();
     }
-    prevShowToeflTestRef.current = showToelfTest;
-  }, [showToelfTest]);
+    prevShowToeicTestRef.current = showToeicTest;
+  }, [showToeicTest]);
   
   const [showActivationModal, setShowActivationModal] = useState(false);
   const [pendingPaidTest, setPendingPaidTest] = useState<{ testNumber: number; section: string; bankType: 'tpo' | 'test'; mode: 'start' | 'review' } | null>(null);
@@ -257,14 +250,14 @@ function AppContent() {
 
   // 보안 모드: 테스트 진행 중이고 외부 구매자이면 우클릭/F12/Ctrl+C 차단
   useEffect(() => {
-    if (!showToelfTest || !isLoggedIn) { setNeedsSecureMode(false); return; }
+    if (!showToeicTest || !isLoggedIn) { setNeedsSecureMode(false); return; }
     supabase.auth.getUser().then(({ data, error }) => {
       if (error || !data?.user) { setNeedsSecureMode(false); return; }
       Promise.resolve(supabase.from('users_profile').select('user_type').single()).then(({ data: profile }) => {
         setNeedsSecureMode(profile?.user_type === '외부구매자');
       }).catch(() => setNeedsSecureMode(false));
     }).catch(() => setNeedsSecureMode(false));
-  }, [showToelfTest, isLoggedIn]);
+  }, [showToeicTest, isLoggedIn]);
   useSecureMode(needsSecureMode);
   
   // Sync state with URL on mount and location change
@@ -290,8 +283,8 @@ function AppContent() {
     } else if (path.startsWith('/history')) {
       setActiveTab('History');
       setShowWelcomePage(false);
-    } else if (path.startsWith('/admin') || path.startsWith('/toefl-prep')) {
-      setActiveTab('TOEFL Prep');
+    } else if (path.startsWith('/admin') || path.startsWith('/toeic-prep')) {
+      setActiveTab('TOEIC Prep');
       setShowWelcomePage(false);
     } else if (path.startsWith('/test')) {
       setActiveTab('Test');
@@ -321,10 +314,6 @@ function AppContent() {
       setActiveSkill('Listening');
     } else if (path.includes('/reading')) {
       setActiveSkill('Reading');
-    } else if (path.includes('/writing')) {
-      setActiveSkill('Writing');
-    } else if (path.includes('/speaking')) {
-      setActiveSkill('Speaking');
     }
   }, [location]);
 
@@ -525,8 +514,6 @@ function AppContent() {
   const [showVolumeModal, setShowVolumeModal] = useState(false);
   const [volume, setVolume] = useState(75);
   
-  // Writing: single state replaces ~17 individual show* states
-  const [activeWritingScreen, setActiveWritingScreen] = useState<WritingScreen | null>(null);
   const [module2BlankAnswers, setModule2BlankAnswers] = useState<{ [key: number]: string }>({});
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [selectedAnswer2, setSelectedAnswer2] = useState<string | null>(null);
@@ -539,14 +526,10 @@ function AppContent() {
   const [selectedAnswer9, setSelectedAnswer9] = useState<string | null>(null);
   const [selectedAnswer10, setSelectedAnswer10] = useState<string | null>(null);
 
-  // Speaking: single state replaces ~26 individual show* states
-  const [activeSpeakingScreen, setActiveSpeakingScreen] = useState<SpeakingScreen | null>(null);
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [reviewTrainingRequest, setReviewTrainingRequest] = useState<ReviewPatternTrainingRequest | null>(null);
   const [isAiTutorOpen, setIsAiTutorOpen] = useState(false);
   const [currentListeningReviewScreen, setCurrentListeningReviewScreen] = useState<M1Screen | M2Screen | null>(null);
-  const [currentWritingReviewScreen, setCurrentWritingReviewScreen] = useState<WritingScreen | null>(null);
-  const [currentSpeakingReviewScreen, setCurrentSpeakingReviewScreen] = useState<SpeakingScreen | null>(null);
 
   // 리뷰 모드 표시 — 모바일에서 문제 화면의 Play Audio 알약 버튼을 CSS로 숨기기 위한 body 클래스
   useEffect(() => {
@@ -556,8 +539,6 @@ function AppContent() {
 
   // Section Score States (for end-of-section result screens)
   const [showEndListening, setShowEndListening] = useState(false);
-  const [showEndWriting, setShowEndWriting] = useState(false);
-  const [showEndSpeaking, setShowEndSpeaking] = useState(false);
   const [showFinalResult, setShowFinalResult] = useState(false);
   const [sectionScores, setSectionScores] = useState<SectionScores>({
     reading: null,
@@ -582,11 +563,11 @@ function AppContent() {
   // Advertisement State
   const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
   
-  // TOEFL Prep Password Protection
+  // TOEIC Prep Password Protection
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [isPasswordCorrect, setIsPasswordCorrect] = useState(false);
-  const TOEFL_PREP_PASSWORD = 'sw21qa00';
+  const TOEIC_PREP_PASSWORD = 'sw21qa00';
   const APP_CACHE_VERSION = 'v1';
   const APP_CACHE_TTL_MS = 30 * 60 * 1000;
   
@@ -632,8 +613,6 @@ function AppContent() {
     const inQuestion = !!(
       activeListeningM1Screen ||
       activeListeningM2Screen ||
-      activeWritingScreen ||
-      activeSpeakingScreen ||
       showReadingSection ||
       showReadingIntro ||
       showModule1Intro ||
@@ -670,8 +649,6 @@ function AppContent() {
   }, [
     activeListeningM1Screen, 
     activeListeningM2Screen, 
-    activeWritingScreen, 
-    activeSpeakingScreen, 
     showReadingSection, 
     showReadingIntro,
     showModule1Intro, 
@@ -715,8 +692,8 @@ function AppContent() {
     // Keep a small guard window [seq 0, seq 1] so both Back and Forward always
     // have somewhere real to go, instead of leaving the app.
     let seq = 1;
-    window.history.replaceState({ toeflGuard: true, seq: 0 }, '', window.location.href);
-    window.history.pushState({ toeflGuard: true, seq: 1 }, '', window.location.href);
+    window.history.replaceState({ toeicGuard: true, seq: 0 }, '', window.location.href);
+    window.history.pushState({ toeicGuard: true, seq: 1 }, '', window.location.href);
 
     const handlePopState = (e: PopStateEvent) => {
       if (!isInQuestionMode) return; // safety re-check at event time
@@ -724,18 +701,18 @@ function AppContent() {
 
       if (newSeq < seq) {
         // Back button — go to previous question/screen
-        window.dispatchEvent(new CustomEvent('toefl:hardware-back'));
+        window.dispatchEvent(new CustomEvent('toeic:hardware-back'));
       } else if (newSeq > seq) {
         // Forward button — go to next question/screen
-        window.dispatchEvent(new CustomEvent('toefl:hardware-forward'));
+        window.dispatchEvent(new CustomEvent('toeic:hardware-forward'));
       }
       seq = newSeq;
 
       // Replenish the guard window so the user can never actually exit the
       // app via repeated Back/Forward presses.
       seq = 1;
-      window.history.replaceState({ toeflGuard: true, seq: 0 }, '', window.location.href);
-      window.history.pushState({ toeflGuard: true, seq: 1 }, '', window.location.href);
+      window.history.replaceState({ toeicGuard: true, seq: 0 }, '', window.location.href);
+      window.history.pushState({ toeicGuard: true, seq: 1 }, '', window.location.href);
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -881,8 +858,8 @@ function AppContent() {
     // 탭 이동(홈 복귀 포함) 시 테스트 중 숨긴 브라우저 UI(URL바·하단 툴바) 복원
     restoreBrowserChrome();
 
-    // Check if trying to access TOEFL Prep
-    if (tab === 'TOEFL Prep' && !isPasswordCorrect) {
+    // Check if trying to access TOEIC Prep
+    if (tab === 'TOEIC Prep' && !isPasswordCorrect) {
       setShowPasswordModal(true);
       return;
     }
@@ -898,7 +875,7 @@ function AppContent() {
       'Training': '/specialized-training',
       'History': '/history',
       'Board': '/board',
-      'TOEFL Prep': '/admin'
+      'TOEIC Prep': '/admin'
     };
     navigate(tabRoutes[tab]);
     // 탭 진입은 자유 — launchSection에서 문제 시작 시점에 개별 체크
@@ -906,11 +883,11 @@ function AppContent() {
   
   // Handle password verification
   const handlePasswordSubmit = () => {
-    if (passwordInput === TOEFL_PREP_PASSWORD) {
+    if (passwordInput === TOEIC_PREP_PASSWORD) {
       setIsPasswordCorrect(true);
       setShowPasswordModal(false);
       setPasswordInput('');
-      setActiveTab('TOEFL Prep');
+      setActiveTab('TOEIC Prep');
       navigate('/admin');
     } else {
       alert('비밀번호가 올바르지 않습니다.');
@@ -1046,11 +1023,11 @@ function AppContent() {
 
         let hasCachedData = false;
         if (Array.isArray(cachedTpoTests)) {
-          setTpoTests(cachedTpoTests);
+          setTpoTests(limitVisibleTests(cachedTpoTests));
           hasCachedData = true;
         }
         if (Array.isArray(cachedTestTests)) {
-          setTestTests(cachedTestTests);
+          setTestTests(limitVisibleTests(cachedTestTests));
           hasCachedData = true;
         }
         if (Array.isArray(cachedTrainingTests)) {
@@ -1077,8 +1054,8 @@ function AppContent() {
           fetchSupabaseJson('advertisements'),
         ]);
 
-        if (batch1a[0].status === 'fulfilled') { const d = batch1a[0].value; if (Array.isArray(d)) { setTpoTests(d); saveCachedData('tpo-tests', d); void idbCacheSet('tpo-tests', d); anySuccess = true;} }
-        if (batch1a[1].status === 'fulfilled') { const d = batch1a[1].value; if (Array.isArray(d)) { setTestTests(d); saveCachedData('test-tests', d); anySuccess = true;} }
+        if (batch1a[0].status === 'fulfilled') { const d = batch1a[0].value; if (Array.isArray(d)) { const limited = limitVisibleTests(d as TPOTest[]); setTpoTests(limited); saveCachedData('tpo-tests', limited); void idbCacheSet('tpo-tests', limited); anySuccess = true;} }
+        if (batch1a[1].status === 'fulfilled') { const d = batch1a[1].value; if (Array.isArray(d)) { const limited = limitVisibleTests(d as TPOTest[]); setTestTests(limited); saveCachedData('test-tests', limited); anySuccess = true;} }
         if (batch1a[2].status === 'fulfilled') { const d = batch1a[2].value; if (Array.isArray(d)) { setAdvertisements(d); saveCachedData('advertisements', d); anySuccess = true;} }
         // 목록이 도착하면 바로 로딩 해제 — LMS/Training/History 로딩을 기다리지 않음
         setIsLoadingData(false);
@@ -1154,8 +1131,8 @@ function AppContent() {
           const expiredTest = loadCachedData<TPOTest[]>('test-tests', true);
           const expiredTraining = loadCachedData<TPOTest[]>('training-tests', true);
           const expiredAds = loadCachedData<Advertisement[]>('advertisements', true);
-          if (Array.isArray(expiredTpo)) { setTpoTests(expiredTpo);}
-          if (Array.isArray(expiredTest)) { setTestTests(expiredTest);}
+          if (Array.isArray(expiredTpo)) { setTpoTests(limitVisibleTests(expiredTpo));}
+          if (Array.isArray(expiredTest)) { setTestTests(limitVisibleTests(expiredTest));}
           if (Array.isArray(expiredTraining)) { setTrainingTests(expiredTraining); }
           if (Array.isArray(expiredAds)) { setAdvertisements(expiredAds); }
         }
@@ -1232,7 +1209,7 @@ function AppContent() {
         target = 'questionTypes';
       } else if (activeTab === 'Training') {
         target = 'training';
-      } else if (activeTab === 'TOEFL Prep' && isPasswordCorrect) {
+      } else if (activeTab === 'TOEIC Prep' && isPasswordCorrect) {
         target = 'admin';
       }
 
@@ -2233,7 +2210,7 @@ function AppContent() {
     alert(`상세 결과 보기 기능은 곧 구현될 예정입니다.`);
   };
 
-  const skills: SkillType[] = ['Listening', 'Reading', 'Writing', 'Speaking'];
+  const skills: SkillType[] = ['Listening', 'Reading'];
   const tpoRanges: TPORange[] = ['TPO 1-5'];
 
   // Helper function to get current test data
@@ -2253,7 +2230,7 @@ function AppContent() {
   };
 
   // Helper function to get current section data
-  const getCurrentSectionData = (sectionType: 'Reading' | 'Listening' | 'Speaking' | 'Writing') => {
+  const getCurrentSectionData = (sectionType: 'Reading' | 'Listening') => {
     const testData = getCurrentTestData();
     if (!testData) return null;
 
@@ -2342,8 +2319,6 @@ function AppContent() {
   const clearReviewContext = () => {
     setReviewTrainingRequest(null);
     setCurrentListeningReviewScreen(null);
-    setCurrentWritingReviewScreen(null);
-    setCurrentSpeakingReviewScreen(null);
   };
 
   // ───────── 유료 접근 검사 프리워밍 (검사는 그대로, 실행 시점만 앞당김) ─────────
@@ -2481,11 +2456,9 @@ function AppContent() {
 
     // 섹션 전환 시 이전 섹션 화면 모두 초기화 (가림 방지)
     setShowReadingIntro(false);
-    setShowToeflTest(false);
+    setShowToeicTest(false);
     setActiveListeningM1Screen(null);
     setActiveListeningM2Screen(null);
-    setActiveWritingScreen(null);
-    setActiveSpeakingScreen(null);
 
     // lazy 컴포넌트 마운트를 transition으로 감싸 Suspense 조기 발동(React #426) 방지
     startTransition(() => {
@@ -2499,17 +2472,7 @@ function AppContent() {
         return;
       }
 
-      if (section === 'Writing') {
-        setActiveWritingScreen('intro');
-        return;
-      }
-
-      if (section === 'Speaking') {
-        setActiveSpeakingScreen('intro');
-        return;
-      }
-
-      setShowToeflTest(true);
+      setShowToeicTest(true);
     });
   };
 
@@ -2538,7 +2501,7 @@ function AppContent() {
   };
 
   const findReviewQuestion = (
-    sectionType: 'Reading' | 'Listening' | 'Speaking' | 'Writing',
+    sectionType: 'Reading' | 'Listening',
     typeCandidates: string[],
     targetNumber?: number
   ) => {
@@ -2630,61 +2593,6 @@ function AppContent() {
           questionData: reviewQuestion || undefined,
         };
       }
-    } else if (activeWritingScreen) {
-      const screen = currentWritingReviewScreen || activeWritingScreen;
-      const isBs = screen.startsWith('bs-q');
-      const isEmail = screen.startsWith('email-q');
-      const isDisc = screen.startsWith('academic-q');
-      if (isBs || isEmail || isDisc) {
-        const variant: ReviewVariant = isBs ? 'writing-basic' : 'writing-guided';
-        let writingQuestionType = 'Build a Sentence';
-        let writingQuestionCandidates = ['Build a Sentence'];
-        let targetQuestionNumber = Number(screen.replace(/\D/g, '')) || undefined;
-        if (isEmail) {
-          writingQuestionType = 'Write an Email';
-          writingQuestionCandidates = ['Write an Email'];
-        } else if (isDisc) {
-          writingQuestionType = 'Academic Discussion';
-          writingQuestionCandidates = ['Academic Discussion'];
-        }
-
-        const reviewQuestion = findReviewQuestion('Writing', writingQuestionCandidates, targetQuestionNumber);
-        activeReviewPanel = {
-          section: 'Writing',
-          variant,
-          contentKey: `writing-${screen}`,
-          questionType: writingQuestionType,
-          difficulty: reviewQuestion?.difficulty,
-          questionData: reviewQuestion || undefined,
-        };
-      }
-    } else if (activeSpeakingScreen) {
-      const screen = currentSpeakingReviewScreen || activeSpeakingScreen;
-      const isRepeat = screen.startsWith('repeat-q');
-      const isInterview = screen.startsWith('interview-q');
-      if (isRepeat || isInterview) {
-        const variant: ReviewVariant = isRepeat ? 'speaking-repeat' : 'speaking-interview';
-        const questionNumber = parseInt(screen.replace(/\D/g, ''), 10);
-        const speakingQuestionType = isRepeat ? 'Listen and Repeat' : 'Take an Interview';
-        const speakingQuestionCandidates = isRepeat
-          ? ['Listen and Repeat', 'Listen and Speak', 'Independent Task']
-          : ['Take an Interview', 'Integrated (Read)', 'Integrated Task - Reading/Listening'];
-        const reviewQuestion = findReviewQuestion('Speaking', speakingQuestionCandidates, questionNumber);
-        activeReviewPanel = {
-          section: 'Speaking',
-          variant,
-          contentKey: `speaking-${screen}`,
-          questionType: speakingQuestionType,
-          difficulty: reviewQuestion?.difficulty,
-          audioUrl: reviewQuestion?.audioUrl || undefined,
-          scriptText: reviewQuestion?.scriptText || (reviewQuestion as any)?.passageText || (reviewQuestion as any)?.questionText || undefined,
-          sentenceTimestamps: reviewQuestion?.sentenceTimestamps,
-          translationNote: reviewQuestion?.translationNote,
-          analysisNote: (reviewQuestion as any)?.analysisNote,
-          vocabularyNote: reviewQuestion?.vocabularyNote,
-          questionData: reviewQuestion || undefined,
-        };
-      }
     }
   }
 
@@ -2741,7 +2649,7 @@ function AppContent() {
         {/* Header */}
         <div className="flex bg-[#1e6b73] h-12 sm:h-16 items-center justify-between px-2 sm:px-8 shadow-lg">
           <div className="flex items-center shrink-0">
-            <div className="text-white text-sm sm:text-2xl font-['Inter',_sans-serif] font-bold tracking-wide cursor-pointer hover:opacity-80 transition-opacity leading-tight flex items-center gap-1.5" onClick={() => { setShowReadNoticeTest2(false); setShowReadNoticeTest(false); setShowFillBlanksTest(false); setShowReadingSection(false); setShowToeflTest(false); if (testBankType === 'tpo') { handleTabChange('TPO'); } else { handleTabChange('Test'); } }} title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+            <div className="text-white text-sm sm:text-2xl font-['Inter',_sans-serif] font-bold tracking-wide cursor-pointer hover:opacity-80 transition-opacity leading-tight flex items-center gap-1.5" onClick={() => { setShowReadNoticeTest2(false); setShowReadNoticeTest(false); setShowFillBlanksTest(false); setShowReadingSection(false); setShowToeicTest(false); if (testBankType === 'tpo') { handleTabChange('TPO'); } else { handleTabChange('Test'); } }} title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3">
             <button ref={volumeButtonRef} onClick={toggleVolume} className="flex items-center gap-1 sm:gap-3 bg-[#0A6068] border border-white rounded-lg px-2 sm:px-5 py-1.5 sm:py-2 hover:bg-[#084d52] transition-colors">
@@ -2840,7 +2748,7 @@ function AppContent() {
             setShowReadNoticeTest(false);
             setShowFillBlanksTest(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -2888,14 +2796,14 @@ function AppContent() {
                 setShowReadNoticeTest(false);
                 setShowFillBlanksTest(false);
                 setShowReadingSection(false);
-                setShowToeflTest(false);
+                setShowToeicTest(false);
                 if (testBankType === 'tpo') {
                   handleTabChange('TPO');
                 } else {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -3028,7 +2936,7 @@ function AppContent() {
             setShowReadNoticeTest(false);
             setShowFillBlanksTest(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -3074,14 +2982,14 @@ function AppContent() {
                 setShowReadNoticeTest(false);
                 setShowFillBlanksTest(false);
                 setShowReadingSection(false);
-                setShowToeflTest(false);
+                setShowToeicTest(false);
                 if (testBankType === 'tpo') {
                   handleTabChange('TPO');
                 } else {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -3212,7 +3120,7 @@ function AppContent() {
             setShowReadNoticeTest(false);
             setShowFillBlanksTest(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -3258,14 +3166,14 @@ function AppContent() {
                 setShowReadNoticeTest(false);
                 setShowFillBlanksTest(false);
                 setShowReadingSection(false);
-                setShowToeflTest(false);
+                setShowToeicTest(false);
                 if (testBankType === 'tpo') {
                   handleTabChange('TPO');
                 } else {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -3397,7 +3305,7 @@ function AppContent() {
             setShowReadNoticeTest(false);
             setShowFillBlanksTest(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -3496,7 +3404,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -3603,7 +3511,7 @@ function AppContent() {
             setShowReadNoticeTest(false);
             setShowFillBlanksTest(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -3670,7 +3578,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             <button ref={volumeButtonRef} onClick={toggleVolume} className="flex items-center gap-3 bg-[#0A6068] border border-white rounded-lg px-5 py-2 hover:bg-[#084d52] transition-colors">
@@ -3780,7 +3688,7 @@ function AppContent() {
             setShowReadNoticeTest(false);
             setShowFillBlanksTest(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -3847,7 +3755,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             <button ref={volumeButtonRef} onClick={toggleVolume} className="flex items-center gap-3 bg-[#0A6068] border border-white rounded-lg px-5 py-2 hover:bg-[#084d52] transition-colors">
@@ -3958,7 +3866,7 @@ function AppContent() {
             setShowReadNoticeTest(false);
             setShowFillBlanksTest(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -4025,7 +3933,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             <button ref={volumeButtonRef} onClick={toggleVolume} className="flex items-center gap-3 bg-[#0A6068] border border-white rounded-lg px-5 py-2 hover:bg-[#084d52] transition-colors">
@@ -4137,7 +4045,7 @@ function AppContent() {
             setShowReadNoticeTest(false);
             setShowFillBlanksTest(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -4204,7 +4112,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             <button ref={volumeButtonRef} onClick={toggleVolume} className="flex items-center gap-3 bg-[#0A6068] border border-white rounded-lg px-5 py-2 hover:bg-[#084d52] transition-colors">
@@ -4317,7 +4225,7 @@ function AppContent() {
             setShowReadNoticeTest(false);
             setShowFillBlanksTest(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -4350,7 +4258,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -4548,7 +4456,7 @@ function AppContent() {
                     handleTabChange('Test');
                   }
                 }}
-               title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+               title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
             </div>
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <button 
@@ -4760,7 +4668,7 @@ function AppContent() {
         {/* Header */}
         <div className="flex bg-[#1e6b73] h-12 sm:h-16 items-center justify-between px-2 sm:px-8 shadow-lg">
           <div className="flex items-center shrink-0">
-            <div className="text-white text-sm sm:text-2xl font-['Inter',_sans-serif] font-bold tracking-wide cursor-pointer hover:opacity-80 transition-opacity leading-tight flex items-center gap-1.5" onClick={() => { setShowModule2Question11(false); if (testBankType === 'tpo') { handleTabChange('TPO'); } else { handleTabChange('Test'); } }} title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+            <div className="text-white text-sm sm:text-2xl font-['Inter',_sans-serif] font-bold tracking-wide cursor-pointer hover:opacity-80 transition-opacity leading-tight flex items-center gap-1.5" onClick={() => { setShowModule2Question11(false); if (testBankType === 'tpo') { handleTabChange('TPO'); } else { handleTabChange('Test'); } }} title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3">
             <button ref={volumeButtonRef} onClick={toggleVolume} className="flex items-center gap-1 sm:gap-3 bg-[#0A6068] border border-white rounded-lg px-2 sm:px-5 py-1.5 sm:py-2 hover:bg-[#084d52] transition-colors">
@@ -4926,7 +4834,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -5125,7 +5033,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -5340,7 +5248,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -5544,7 +5452,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -5757,7 +5665,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -5917,7 +5825,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -6084,7 +5992,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -6251,7 +6159,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -6418,7 +6326,7 @@ function AppContent() {
                   handleTabChange('Test');
                 }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-3">
             {/* Volume Button */}
@@ -6763,7 +6671,7 @@ function AppContent() {
         <div className="flex-1 flex flex-col overflow-auto">
           <div className="bg-[#1e6b73] h-12 sm:h-14 flex items-center justify-between px-3 sm:px-8 shrink-0 relative">
             <div className="flex items-center min-w-0 shrink">
-              <div className="text-white text-lg sm:text-2xl font-['Inter',_sans-serif] font-bold tracking-wide cursor-pointer hover:opacity-80 transition-opacity truncate flex items-center gap-1.5" onClick={onHome} title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+              <div className="text-white text-lg sm:text-2xl font-['Inter',_sans-serif] font-bold tracking-wide cursor-pointer hover:opacity-80 transition-opacity truncate flex items-center gap-1.5" onClick={onHome} title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
             </div>
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <button
@@ -6875,7 +6783,7 @@ function AppContent() {
             setShowReadNoticeTest(false);
             setShowFillBlanksTest(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') { handleTabChange('TPO'); } else { handleTabChange('Test'); }
           }}
         />
@@ -6893,10 +6801,10 @@ function AppContent() {
                 setShowReadNoticeTest(false);
                 setShowFillBlanksTest(false);
                 setShowReadingSection(false);
-                setShowToeflTest(false);
+                setShowToeicTest(false);
                 if (testBankType === 'tpo') { handleTabChange('TPO'); } else { handleTabChange('Test'); }
               }}
-             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+             title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3">
             <button ref={volumeButtonRef} onClick={toggleVolume} className="flex items-center gap-1 sm:gap-3 bg-[#0A6068] border border-white rounded-lg px-2 sm:px-5 py-1.5 sm:py-2 hover:bg-[#084d52] transition-colors">
@@ -7003,7 +6911,7 @@ function AppContent() {
             setShowReadNoticeTest(false);
             setShowFillBlanksTest(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -7039,7 +6947,7 @@ function AppContent() {
       }
       setCurrentTest({ tpoNumber: number, section });
       setTestBankType('test');
-      setShowToeflTest(true);
+      setShowToeicTest(true);
     };
 
     const hasSavedProgress = (section: string) => !!localStorage.getItem(`tpo_progress_real_${number}_${section}`);
@@ -7100,9 +7008,7 @@ function AppContent() {
           </div>
         </div>
         {renderSectionRow('Reading', 'Reading')}
-        {renderSectionRow('Listening', 'Listening')}
-        {renderSectionRow('Writing', 'Writing')}
-        {renderSectionRow('Speaking', 'Speaking', true)}
+        {renderSectionRow('Listening', 'Listening', true)}
       </div>
     );
   };
@@ -7110,7 +7016,7 @@ function AppContent() {
 
   return (
     // 모바일 하단 네비(h-16, fixed)가 콘텐츠를 가리지 않도록 패딩 확보 (문제 풀이 중엔 네비 숨김 → 패딩 불필요)
-    <div className={`min-h-screen bg-[#f5f5f5] ${isMobile && !isInQuestionMode ? 'pb-16' : ''}`}>
+    <div className={`min-h-screen bg-[#faf8f0] ${isMobile && !isInQuestionMode ? 'pb-16' : ''}`}>
       <Toaster position="top-right" richColors />
       {/* 오프라인 모드 표시 */}
       {!isOnline && (
@@ -7190,7 +7096,7 @@ function AppContent() {
           testBankType={testBankType}
           onBackToHome={() => {
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -7210,7 +7116,7 @@ function AppContent() {
         <Module1IntroScreen
           setShowModule1Intro={setShowModule1Intro}
           setShowReadingSection={setShowReadingSection}
-          setShowToeflTest={setShowToeflTest}
+          setShowToeicTest={setShowToeicTest}
           testBankType={testBankType}
           handleTabChange={handleTabChange}
           setShowFillBlanksTest={((value: boolean) => {
@@ -7231,7 +7137,7 @@ function AppContent() {
           setShowModule1Details={setShowModule1Details}
           setShowModule1Intro={setShowModule1Intro}
           setShowReadingSection={setShowReadingSection}
-          setShowToeflTest={setShowToeflTest}
+          setShowToeicTest={setShowToeicTest}
           testBankType={testBankType}
           handleTabChange={handleTabChange}
           setShowFillBlanksTest={((value: boolean) => {
@@ -7267,7 +7173,7 @@ function AppContent() {
           onHome={() => {
             setShowModule1ReadingEngine(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -7301,7 +7207,7 @@ function AppContent() {
           onHome={() => {
             setShowModule2ReadingEngine(false);
             setShowReadingSection(false);
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
             } else {
@@ -7316,7 +7222,7 @@ function AppContent() {
         <FillBlanksTestScreen
           setShowFillBlanksTest={setShowFillBlanksTest}
           setShowReadingSection={setShowReadingSection}
-          setShowToeflTest={setShowToeflTest}
+          setShowToeicTest={setShowToeicTest}
           testBankType={testBankType}
           handleTabChange={handleTabChange}
           setShowReadNoticeTest={setShowReadNoticeTest}
@@ -7397,7 +7303,6 @@ function AppContent() {
           testBankType={testBankType}
           handleTabChange={handleTabChange}
           setActiveTab={setActiveTab}
-          setActiveWritingScreen={setActiveWritingScreen}
           listeningScore={sectionScores.listening}
           testData={getCurrentTestData()}
         />
@@ -7486,146 +7391,7 @@ function AppContent() {
         />
       )}
 
-      {/* Writing Section Wrapper */}
-      {activeWritingScreen && (
-        <Suspense fallback={<div className="fixed inset-0 bg-white flex items-center justify-center text-gray-400">Loading...</div>}>
-        <WritingSectionWrapper
-          initialScreen={activeWritingScreen}
-          onScreenChange={setCurrentWritingReviewScreen}
-          isReviewMode={isReviewMode}
-          writingQuestions={(() => {
-            // Pull Writing questions from the active CMS bank
-            const tpoNum = currentTest?.tpoNumber;
-            let bank: any[] = [];
-            if (testBankType === 'tpo') bank = tpoTests;
-            else if (testBankType === 'test') bank = testTests;
-            else if (testBankType === 'training') bank = trainingTests;
-            const t = bank.find((b: any) => b.testNumber === tpoNum);
-            const sec = t?.sections?.find((s: any) => s.sectionType === 'Writing');
-            return sec?.questions || [];
-          })()}
-          onHome={() => {
-            setActiveWritingScreen(null);
-            clearReviewContext();
-            setIsReviewMode(false);
-            if (testBankType === 'tpo') {
-              handleTabChange('TPO');
-            } else {
-              handleTabChange('Test');
-            }
-          }}
-          onComplete={() => {
-            setActiveWritingScreen(null);
-            clearReviewContext();
-            setIsReviewMode(false);
-            const result = saveSectionResultToHistory('Writing', 12);
-            setSectionScores(prev => ({ ...prev, writing: { score: Math.round((result.correct / result.total) * 30) } }));
-            setShowEndWriting(true);
-          }}
-        />
-        </Suspense>
-      )}
-
-      {/* Speaking Section Wrapper */}
-      {activeSpeakingScreen && (
-        <Suspense fallback={<div className="fixed inset-0 bg-white flex items-center justify-center text-gray-400">Loading...</div>}>
-        <SpeakingSectionWrapper
-          initialScreen={activeSpeakingScreen}
-          onScreenChange={setCurrentSpeakingReviewScreen}
-          questions={getCurrentSectionData('Speaking')?.questions || []}
-          testData={getCurrentTestData()}
-          isReviewMode={isReviewMode}
-          onHome={() => {
-            setActiveSpeakingScreen(null);
-            clearReviewContext();
-            setIsReviewMode(false);
-          }}
-          onComplete={() => {
-            setActiveSpeakingScreen(null);
-            clearReviewContext();
-            setIsReviewMode(false);
-            const result = saveSectionResultToHistory('Speaking', 11);
-            setSectionScores(prev => ({ ...prev, speaking: { score: Math.round((result.correct / result.total) * 30) } }));
-            setShowEndSpeaking(true);
-          }}
-        />
-        </Suspense>
-      )}
-
-      {/* End of Writing Screen */}
-      {showEndWriting && (
-        <Suspense fallback={<div className="fixed inset-0 bg-white flex items-center justify-center text-gray-400">Loading...</div>}>
-        <EndWritingScreen
-          setShowEndWriting={setShowEndWriting}
-          testBankType={testBankType}
-          handleTabChange={handleTabChange}
-          setActiveTab={setActiveTab}
-          setActiveSpeakingScreen={setActiveSpeakingScreen}
-          writingScore={sectionScores.writing}
-          onAiScore={handleSaveAiScore}
-          writingQuestions={(() => {
-            // CMS Writing 뱅크에서 문항 배열 전달 (AI 채점용 — modelAnswer + 문제 컨텍스트)
-            const tpoNum = currentTest?.tpoNumber;
-            let bank: any[] = [];
-            if (testBankType === 'tpo') bank = tpoTests;
-            else if (testBankType === 'test') bank = testTests;
-            else if (testBankType === 'training') bank = trainingTests;
-            const t = bank.find((b: any) => b.testNumber === tpoNum);
-            const sec = t?.sections?.find((s: any) => s.sectionType === 'Writing');
-            return (sec?.questions || []) as any[];
-          })()}
-          modelAnswers={(() => {
-            // CMS Writing 뱅크에서 modelAnswer가 있는 문항만 추출
-            const tpoNum = currentTest?.tpoNumber;
-            let bank: any[] = [];
-            if (testBankType === 'tpo') bank = tpoTests;
-            else if (testBankType === 'test') bank = testTests;
-            else if (testBankType === 'training') bank = trainingTests;
-            const t = bank.find((b: any) => b.testNumber === tpoNum);
-            const sec = t?.sections?.find((s: any) => s.sectionType === 'Writing');
-            const qs: any[] = sec?.questions || [];
-            return qs
-              .filter(q => q && typeof q.modelAnswer === 'string' && q.modelAnswer.trim())
-              .map(q => ({
-                questionNumber: q.questionNumber ?? 0,
-                questionType: q.questionType ?? 'Writing',
-                modelAnswer: String(q.modelAnswer).trim(),
-              } satisfies WritingModelAnswerItem));
-          })()}
-        />
-        </Suspense>
-      )}
-
-      {/* End of Speaking Screen */}
-      {showEndSpeaking && (
-        <Suspense fallback={<div className="fixed inset-0 bg-white flex items-center justify-center text-gray-400">Loading...</div>}>
-        <EndSpeakingScreen
-          setShowEndSpeaking={setShowEndSpeaking}
-          testBankType={testBankType}
-          handleTabChange={handleTabChange}
-          setActiveTab={setActiveTab}
-          speakingScore={{ ...sectionScores.speaking, total: 30 } as any}
-          onAiScore={handleSaveAiScore}
-          speakingQuestions={(() => {
-            // CMS Speaking 뱅크에서 문항 배열 전달 (AI 채점용 — scriptText 원본 + Interview 프롬프트)
-            const tpoNum = currentTest?.tpoNumber;
-            let bank: any[] = [];
-            if (testBankType === 'tpo') bank = tpoTests;
-            else if (testBankType === 'test') bank = testTests;
-            else if (testBankType === 'training') bank = trainingTests;
-            const t = bank.find((b: any) => b.testNumber === tpoNum);
-            const sec = t?.sections?.find((s: any) => s.sectionType === 'Speaking');
-            return (sec?.questions || []) as any[];
-          })()}
-          onAllSectionsComplete={(scores) => {
-            setSectionScores(prev => ({ ...prev, ...scores }));
-            setShowFinalResult(true);
-          }}
-        />
-        </Suspense>
-      )}
-
-      {/* Final Result Screen (TOEFL 0-120) */}
+      {/* Final Result Screen (TOEIC 0-120) */}
       {showFinalResult && (
         <Suspense fallback={<div className="fixed inset-0 bg-white flex items-center justify-center text-gray-400">Loading...</div>}>
         <FinalResultScreen
@@ -7660,7 +7426,7 @@ function AppContent() {
 
       {/* AI 튜터 위젯 — ReviewAssistantPanel의 오른쪽 통합 아이콘 바에서 열림 */}
       {activeReviewPanel && !reviewTrainingRequest && (
-        <ToeflAiWidget
+        <ToeicAiWidget
           position="right"
           zIndex={86}
           showFab={false}
@@ -7786,14 +7552,14 @@ function AppContent() {
       {/* Volume Control */}
       <VolumeControl isOpen={isVolumeOpen} onClose={closeVolume} buttonRef={volumeButtonRef as any} />
       
-      {/* TOEFL Test Screen Overlay */}
-      {showToelfTest && !showReadingSection && !showFillBlanksTest && !showReadNoticeTest && !showReadNoticeTest2 && (
+      {/* TOEIC Test Screen Overlay */}
+      {showToeicTest && !showReadingSection && !showFillBlanksTest && !showReadNoticeTest && !showReadNoticeTest2 && (
         <Suspense fallback={<div className="fixed inset-0 bg-white flex items-center justify-center text-gray-400">Loading...</div>}>
-        <ToeflTestScreen
+        <ToeicTestScreen
           testBankType={testBankType}
           currentTest={currentTest}
           onBackToHome={() => {
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             setShowReadingSection(false);
             if (testBankType === 'tpo') {
               handleTabChange('TPO');
@@ -7802,21 +7568,44 @@ function AppContent() {
             }
           }}
           onContinue={() => {
-            setShowToeflTest(false);
+            setShowToeicTest(false);
             setModule1LegacyKey(undefined);
             setShowModule1ReadingEngine(true);
           }}
         />
         </Suspense>
       )}
+      {/* ETS-style Top Bar — 모바일 노치/상태바 안전영역은 상단바가 흡수 */}
+      <div
+        className="bg-[#1a4731] text-white shrink-0 w-full"
+        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      >
+        <div className="max-w-[1200px] mx-auto px-3 md:px-8 flex items-center justify-between h-10 md:h-12">
+          <div className="flex items-center gap-1.5">
+            <span className="text-yellow-400 text-base md:text-lg leading-none" style={{ fontWeight: 700 }}>*</span>
+            <span className="text-white text-base md:text-lg tracking-tight leading-none" style={{ fontWeight: 700 }}>toeic</span>
+          </div>
+          <div className="flex items-center gap-3 md:gap-4">
+            <button className="hidden sm:flex items-center gap-1.5 text-xs md:text-sm text-white/90 hover:text-white">
+              <Phone className="w-3.5 h-3.5 md:w-4 md:h-4" />
+              Contact
+            </button>
+            <button className="flex items-center gap-1 text-xs md:text-sm text-white/90 hover:text-white">
+              <Globe className="w-3.5 h-3.5 md:w-4 md:h-4" />
+              <span className="hidden sm:inline">US</span>
+              <ChevronDown className="w-3 h-3" />
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* Header — 모바일 노치/상태바 안전영역만큼 상단 여백 확보 (viewport-fit=cover)
           padding-top으로 safe-area 만큼 확보하고 base height는 유지. inline style로
           Tailwind arbitrary value 파서 회피 (env(...) 안 쉼표 이슈). */}
       <div
-        className="bg-white box-border content-stretch flex flex-col md:h-[80px] items-center justify-center relative md:shadow-[0px_0px_12px_0px_rgba(0,0,0,0.15)] shrink-0 w-full"
+        className="bg-white box-border content-stretch flex flex-col md:h-[80px] items-center justify-center relative border-b-[3px] border-[#1a6b3c] shrink-0 w-full"
         style={{
-          paddingTop: 'env(safe-area-inset-top, 0px)',
-          minHeight: 'calc(48px + env(safe-area-inset-top, 0px))',
+          minHeight: '48px',
         }}
       >
         <div className="content-stretch flex items-center justify-between relative shrink-0 w-full max-w-[1200px] px-2 md:px-8">
@@ -7828,17 +7617,17 @@ function AppContent() {
                 // Always go to LMS page
                 setShowLandingPage(false);
                 setShowLoginForm(false);
-                handleTabChange('TOEFL Prep');
+                handleTabChange('TOEIC Prep');
               }}
             >
-              <div className="flex items-center justify-center w-7 h-7 md:w-9 md:h-9 rounded-lg shadow-md" style={{ backgroundColor: '#00bcd4' }}>
+              <div className="flex items-center justify-center w-7 h-7 md:w-9 md:h-9 rounded-lg shadow-md" style={{ backgroundColor: '#1a6b3c' }}>
                 <Zap className="w-4 h-4 md:w-6 md:h-6 text-white fill-white" strokeWidth={0} />
               </div>
-              <span className="hidden md:inline text-xl md:text-2xl font-extrabold tracking-tight" style={{ color: '#005f61' }}>
-                AllMyExam<span style={{ color: '#00bcd4' }}>-TOEFL</span>
+              <span className="hidden md:inline text-xl md:text-2xl font-extrabold tracking-tight" style={{ color: '#1a4731' }}>
+                AllMyExam<span style={{ color: '#1a6b3c' }}>-TOEIC</span>
               </span>
-              <span className="md:hidden text-sm font-extrabold tracking-tight" style={{ color: '#005f61' }}>
-                AME<span style={{ color: '#00bcd4' }}>-T</span>
+              <span className="md:hidden text-sm font-extrabold tracking-tight" style={{ color: '#1a4731' }}>
+                AME<span style={{ color: '#1a6b3c' }}>-T</span>
               </span>
             </div>
           </div>
@@ -7850,14 +7639,14 @@ function AppContent() {
                 <div 
                   key={tab}
                   className={`content-stretch flex flex-col h-full items-center justify-center relative shrink-0 px-2 md:px-6 cursor-pointer transition-all duration-300 transform hover:scale-105 ${
-                    activeTab === tab ? 'text-[#005f61]' : 'text-[#1a1a1a] hover:text-[#005f61]'
+                    activeTab === tab ? 'text-[#1a6b3c]' : 'text-[#2e2e2e] hover:text-[#1a6b3c]'
                   }`}
                   onClick={() => {
                     handleTabChange(tab);
                   }}
                 >
                   <div className={`flex flex-col font-['Inter',_sans-serif] justify-center leading-[0] not-italic relative shrink-0 text-[10px] md:text-[16px] text-center font-bold tracking-wide ${
-                    activeTab === tab ? 'text-[#005f61]' : 'text-[#1a1a1a]'
+                    activeTab === tab ? 'text-[#1a6b3c]' : 'text-[#2e2e2e]'
                   }`}>
                     <p className="leading-[70px] md:leading-[80px] whitespace-nowrap">
                       <span className="hidden md:inline">{tab}</span>
@@ -7865,7 +7654,7 @@ function AppContent() {
                     </p>
                   </div>
                   {activeTab === tab && (
-                    <div className="absolute bg-gradient-to-r from-[#005f61] to-[#0891b2] bottom-2 md:bottom-4 h-0.5 md:h-1 left-1/2 transform -translate-x-1/2 rounded-full w-6 md:w-8 shadow-sm" />
+                    <div className="absolute bg-[#1a6b3c] bottom-2 md:bottom-4 h-0.5 md:h-1 left-1/2 transform -translate-x-1/2 rounded-full w-6 md:w-8 shadow-sm" />
                   )}
                 </div>
               ))}
@@ -7881,8 +7670,8 @@ function AppContent() {
               }}
               className={`md:hidden px-2.5 py-1 rounded-lg font-['Inter',_sans-serif] font-bold text-[11px] transition-colors ${
                 activeTab === 'History'
-                  ? 'bg-[#005f61] text-white'
-                  : 'bg-[#005f61]/10 text-[#005f61] hover:bg-[#005f61]/20'
+                  ? 'bg-[#1a6b3c] text-white'
+                  : 'bg-[#1a6b3c]/10 text-[#1a6b3c] hover:bg-[#1a6b3c]/20'
               }`}
             >
               History
@@ -7895,8 +7684,8 @@ function AppContent() {
               }}
               className={`md:hidden px-2.5 py-1 rounded-lg font-['Inter',_sans-serif] font-bold text-[11px] transition-colors ${
                 activeTab === 'Board'
-                  ? 'bg-[#005f61] text-white'
-                  : 'bg-[#005f61]/10 text-[#005f61] hover:bg-[#005f61]/20'
+                  ? 'bg-[#1a6b3c] text-white'
+                  : 'bg-[#1a6b3c]/10 text-[#1a6b3c] hover:bg-[#1a6b3c]/20'
               }`}
             >
               Board
@@ -7911,8 +7700,8 @@ function AppContent() {
                 }}
                 className={`px-2 md:px-6 py-1.5 md:py-3 rounded-lg font-['Inter',_sans-serif] font-bold text-[11px] md:text-base transition-all duration-300 transform hover:scale-105 shadow-sm ${
                   showLoginForm 
-                    ? 'bg-[#005f61] text-white hover:bg-[#004d56]' 
-                    : 'bg-[#005f61]/10 text-[#005f61] hover:bg-[#005f61]/20'
+                    ? 'bg-[#b8940f] text-white hover:bg-[#a07f0d]' 
+                    : 'bg-[#c8a415] text-white hover:bg-[#b8940f]'
                 }`}
               >
                 Login
@@ -7920,21 +7709,21 @@ function AppContent() {
             ) : (
               <div className="flex items-center gap-1.5 md:gap-3">
                 <div className="hidden md:flex items-center gap-1">
-                  <span className="text-base font-['Inter',_sans-serif] font-bold text-[#005f61]">
+                  <span className="text-base font-['Inter',_sans-serif] font-bold text-[#1a6b3c]">
                     Hello!
                   </span>
-                  <span className="text-base font-['Inter',_sans-serif] font-bold text-[#e67e22]">
+                  <span className="text-base font-['Inter',_sans-serif] font-bold text-[#1a6b3c]">
                     {loggedInUserName}
                   </span>
                 </div>
-                <span className="md:hidden text-[11px] font-['Inter',_sans-serif] font-bold text-[#e67e22] max-w-[80px] truncate">
+                <span className="md:hidden text-[11px] font-['Inter',_sans-serif] font-bold text-[#1a6b3c] max-w-[80px] truncate">
                   {loggedInUserName}
                 </span>
                 <button
                   onClick={() => setShowChangePassword(true)}
                   title="비밀번호 변경"
                   aria-label="비밀번호 변경"
-                  className="p-1.5 md:p-2.5 rounded-lg transition-colors bg-[#005f61]/10 text-[#005f61] hover:bg-[#005f61]/20"
+                  className="p-1.5 md:p-2.5 rounded-lg transition-colors bg-[#1a6b3c]/10 text-[#1a6b3c] hover:bg-[#1a6b3c]/20"
                 >
                   <KeyRound className="w-3.5 h-3.5 md:w-4 md:h-4" />
                 </button>
@@ -7951,7 +7740,7 @@ function AppContent() {
                     setShowLoginForm(true);
                     setLoginFormKey(prev => prev + 1);
                   }}
-                  className="px-2.5 md:px-4 py-1 md:py-2.5 rounded-lg font-['Inter',_sans-serif] font-bold text-[11px] md:text-sm transition-colors bg-[#005f61]/10 text-[#005f61] hover:bg-[#005f61]/20"
+                  className="px-2.5 md:px-4 py-1 md:py-2.5 rounded-lg font-['Inter',_sans-serif] font-bold text-[11px] md:text-sm transition-colors bg-[#1a6b3c]/10 text-[#1a6b3c] hover:bg-[#1a6b3c]/20"
                 >
                   Logout
                 </button>
@@ -8021,36 +7810,36 @@ function AppContent() {
       {!showLoginForm && !isInTrainingMode && (
         <>
           {/* 모바일: 직사각형, 상단 네비와 밀착 */}
-          <div className="md:hidden h-[64px] bg-gradient-to-br from-[#2d7a7c] via-[#1e6b73] to-[#1e6b73] relative shrink-0 w-full overflow-hidden">
+          <div className="md:hidden h-[64px] bg-[#f5f0e1] border-b border-[#e6dfc8] relative shrink-0 w-full overflow-hidden">
             {/* 은은한 장식 */}
-            <div className="absolute -top-4 -left-6 w-16 h-16 bg-white/[0.06] rounded-full"></div>
-            <div className="absolute -bottom-6 -right-4 w-20 h-20 bg-white/[0.05] rounded-full"></div>
-            <div className="absolute top-1/2 right-1/3 w-3 h-3 bg-white/[0.08] rounded-full"></div>
+            <div className="absolute -top-4 -left-6 w-16 h-16 bg-[#1a6b3c]/[0.06] rounded-full"></div>
+            <div className="absolute -bottom-6 -right-4 w-20 h-20 bg-[#c8a415]/10 rounded-full"></div>
+            <div className="absolute top-1/2 right-1/3 w-3 h-3 bg-[#1a6b3c]/10 rounded-full"></div>
 
             <div className="relative h-full flex flex-col items-center justify-center text-center px-4">
-              <h1 className="text-[18px] font-['Inter',_sans-serif] font-bold text-white tracking-[0.01em] leading-none">
-                TOEFL Preparation
+              <h1 className="text-[18px] font-['Inter',_sans-serif] font-medium text-[#2e2e2e] tracking-[0.01em] leading-none">
+                TOEIC Preparation
               </h1>
-              <p className="text-[10.5px] text-white/85 mt-1 font-['Inter',_sans-serif] font-medium tracking-[0.08em] leading-none">
+              <p className="text-[10.5px] text-[#1b5e20] mt-1 font-['Inter',_sans-serif] font-medium tracking-[0.08em] leading-none">
                 Your Path to Success
               </p>
             </div>
           </div>
           {/* 데스크탑 기존 히어로 유지 */}
-          <div className="hidden md:block h-[140px] bg-gradient-to-r from-[#2d7a7c] to-[#1e6b73] relative shrink-0 w-full shadow-lg">
+          <div className="hidden md:block h-[140px] bg-[#f5f0e1] border-b border-[#e6dfc8] relative shrink-0 w-full">
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center">
-                <h1 className="text-4xl font-['Inter',_sans-serif] font-bold text-white tracking-wide">
-                  TOEFL Preparation
+                <h1 className="text-4xl font-['Inter',_sans-serif] font-light text-[#2e2e2e] tracking-wide">
+                  TOEIC Preparation
                 </h1>
-                <p className="text-lg text-white/90 mt-2 font-['Inter',_sans-serif] font-medium">
+                <p className="text-lg text-[#1b5e20] mt-2 font-['Inter',_sans-serif] font-medium">
                   Your Path to Success
                 </p>
               </div>
             </div>
-            <div className="absolute top-4 left-8 w-16 h-16 bg-white/10 rounded-full"></div>
-            <div className="absolute bottom-4 right-12 w-12 h-12 bg-white/10 rounded-full"></div>
-            <div className="absolute top-1/2 right-1/4 w-8 h-8 bg-white/5 rounded-full"></div>
+            <div className="absolute top-4 left-8 w-16 h-16 bg-[#1a6b3c]/5 rounded-full"></div>
+            <div className="absolute bottom-4 right-12 w-12 h-12 bg-[#c8a415]/10 rounded-full"></div>
+            <div className="absolute top-1/2 right-1/4 w-8 h-8 bg-[#1a6b3c]/5 rounded-full"></div>
           </div>
         </>
       )}
@@ -8075,7 +7864,7 @@ function AppContent() {
           {/* Skills Navigation */}
           <div className="border-b border-gray-200 bg-white">
             <div className="max-w-7xl mx-auto px-8 py-6">
-              <h2 className="text-2xl font-bold text-[#2d5a5d] mb-4">TOEFL Question Types</h2>
+              <h2 className="text-2xl font-bold text-[#2d5a5d] mb-4">TOEIC Question Types</h2>
               <div className="flex gap-3">
                 {skills.map((skill) => (
                   <button
@@ -8164,7 +7953,7 @@ function AppContent() {
                 <div>
                   <h3 className="text-3xl text-[#2d5a5d] mb-4">Listening Question Types</h3>
                   <p className="text-gray-700 mb-6 leading-relaxed">
-                    TOEFL Listening 섹션은 강의와 대화를 듣고 이해하는 능력을 평가합니다. 주요 아이디어 파악, 세부 정보 이해, 화자의 의도 파악 등을 테스트합니다.
+                    TOEIC Listening 섹션은 강의와 대화를 듣고 이해하는 능력을 평가합니다. 주요 아이디어 파악, 세부 정보 이해, 화자의 의도 파악 등을 테스트합니다.
                   </p>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -8224,11 +8013,11 @@ function AppContent() {
                 </div>
               )}
 
-              {activeSkill === 'Speaking' && (
+              {(activeSkill as string) === 'Speaking' && (
                 <div>
                   <h3 className="text-3xl text-[#2d5a5d] mb-4">Speaking Question Types</h3>
                   <p className="text-gray-700 mb-6 leading-relaxed">
-                    TOEFL Speaking 섹션은 영어로 효과적으로 말하는 능력을 평가합니다. ��립형과 통합형 과제를 통해 다양한 주제에 대해 명확하게 의사를 전달하는 능력을 테스트합니다.
+                    TOEIC Speaking 섹션은 영어로 효과적으로 말하는 능력을 평가합니다. ��립형과 통합형 과제를 통해 다양한 주제에 대해 명확하게 의사를 전달하는 능력을 테스트합니다.
                   </p>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -8287,11 +8076,11 @@ function AppContent() {
                 </div>
               )}
 
-              {activeSkill === 'Writing' && (
+              {(activeSkill as string) === 'Writing' && (
                 <div>
                   <h3 className="text-3xl text-[#2d5a5d] mb-4">Writing Question Types</h3>
                   <p className="text-gray-700 mb-6 leading-relaxed">
-                    TOEFL Writing 섹션은 학술적 글쓰기 능력을 평가합니다. 통합형 쓰기와 독립형 쓰기를 통해 정보를 종합하고 논리적으로 표현하는 능력을 테스트합니다.
+                    TOEIC Writing 섹션은 학술적 글쓰기 능력을 평가합니다. 통합형 쓰기와 독립형 쓰기를 통해 정보를 종합하고 논리적으로 표현하는 능력을 테스트합니다.
                   </p>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -8368,9 +8157,7 @@ function AppContent() {
           setTestBankType={setTestBankType}
           setShowListeningIntro={(v: any) => { if (v) { clearReviewContext(); setIsReviewMode(false); setActiveListeningM1Screen('intro'); } }}
           setShowReadingIntro={(v: boolean) => { if (v) { clearReviewContext(); setIsReviewMode(false); } setShowReadingIntro(v); }}
-          setShowWritingIntro={(v: any) => { if (v) { clearReviewContext(); setIsReviewMode(false); setActiveWritingScreen('intro'); } }}
-          setShowSpeakingIntro={(v: any) => { if (v) { clearReviewContext(); setIsReviewMode(false); setActiveSpeakingScreen('intro'); } }}
-          setShowToeflTest={setShowToeflTest}
+          setShowToeicTest={setShowToeicTest}
           onStartTest={(number: number, section: string) => launchSection(number, section, 'tpo', 'start')}
           onReviewTest={(number, section) => launchSection(number, section, 'tpo', 'review')}
           TPOCard={TPOCard}
@@ -8395,9 +8182,7 @@ function AppContent() {
           setTestBankType={setTestBankType}
           setShowListeningIntro={(v: any) => { if (v) { clearReviewContext(); setIsReviewMode(false); setActiveListeningM1Screen('intro'); } }}
           setShowReadingIntro={(v: boolean) => { if (v) { clearReviewContext(); setIsReviewMode(false); } setShowReadingIntro(v); }}
-          setShowWritingIntro={(v: any) => { if (v) { clearReviewContext(); setIsReviewMode(false); setActiveWritingScreen('intro'); } }}
-          setShowSpeakingIntro={(v: any) => { if (v) { clearReviewContext(); setIsReviewMode(false); setActiveSpeakingScreen('intro'); } }}
-          setShowToeflTest={setShowToeflTest}
+          setShowToeicTest={setShowToeicTest}
           onStartTest={(number: number, section: string) => launchSection(number, section, 'test', 'start')}
           onReviewTest={(number, section) => launchSection(number, section, 'test', 'review')}
           TestCard={TestCard}
@@ -8430,7 +8215,7 @@ function AppContent() {
       {activeTab === 'History' && (
         <Suspense fallback={<div className="p-6 text-center text-gray-500">Loading history...</div>}>
           <HistorySection
-            themeColor="#005f61"
+            themeColor="#1a6b3c"
             results={testResults}
             tpoTests={[...tpoTests, ...testTests, ...trainingTests]}
             onRetryWrongAnswers={(result) => {
@@ -8453,8 +8238,6 @@ function AppContent() {
                     'test_progress_reading',
                     'test_progress_listening_m1',
                     'test_progress_listening_m2',
-                    'test_progress_writing',
-                    'test_progress_speaking',
                   ];
                   const toRemove: string[] = [];
                   for (let i = 0; i < localStorage.length; i++) {
@@ -8470,9 +8253,7 @@ function AppContent() {
                 handleTabChange('Training');
                 const trainingRoutes: Record<string, string> = {
                   Reading: '/specialized-training/reading',
-                  Listening: '/specialized-training/listening',
-                  Writing: '/specialized-training/writing',
-                  Speaking: '/specialized-training/speaking'
+                  Listening: '/specialized-training/listening'
                 };
                 navigate(trainingRoutes[subject] || '/specialized-training');
                 toast.success(startFresh ? '트레이닝을 처음부터 다시 시작합니다!' : '트레이닝으로 이동합니다!');
@@ -8497,8 +8278,6 @@ function AppContent() {
                 localStorage.removeItem('test_progress_reading');
                 localStorage.removeItem('test_progress_listening_m1');
                 localStorage.removeItem('test_progress_listening_m2');
-                localStorage.removeItem('test_progress_writing');
-                localStorage.removeItem('test_progress_speaking');
               }
 
               // Set current test and navigate to the appropriate section
@@ -8510,10 +8289,6 @@ function AppContent() {
                 setShowReadingIntro(true);
               } else if (section === 'Listening') {
                 setActiveListeningM1Screen('intro');
-              } else if (section === 'Writing') {
-                setActiveWritingScreen('intro');
-              } else if (section === 'Speaking') {
-                setActiveSpeakingScreen('intro');
               }
 
               // Switch to Test tab to show the test
@@ -8545,7 +8320,7 @@ function AppContent() {
       {activeTab === 'Board' && (
         <Suspense fallback={<div className="p-6 text-center text-gray-500">Loading board...</div>}>
           <BoardSection
-            themeColor="#005f61"
+            themeColor="#1a6b3c"
             isAdmin={isPasswordCorrect}
             isLoggedIn={isLoggedIn}
             studentName={loggedInUserName || undefined}
@@ -8557,7 +8332,7 @@ function AppContent() {
         </Suspense>
       )}
 
-      {activeTab === 'TOEFL Prep' && (
+      {activeTab === 'TOEIC Prep' && (
         <Suspense fallback={<div className="p-6 text-center text-gray-500">Loading admin...</div>}>
           <LMSSection
             contents={lmsContents}
@@ -8598,11 +8373,11 @@ function AppContent() {
               onClick={() => handleTabChange('TPO')}
               className={`flex flex-col items-center justify-center gap-0.5 transition-all ${
                 activeTab === 'TPO' 
-                  ? 'text-[#005f61]' 
+                  ? 'text-[#1a6b3c]' 
                   : 'text-gray-500'
               }`}
             >
-              <BookOpen className={`w-5 h-5 ${activeTab === 'TPO' ? 'text-[#005f61]' : 'text-gray-500'}`} />
+              <BookOpen className={`w-5 h-5 ${activeTab === 'TPO' ? 'text-[#1a6b3c]' : 'text-gray-500'}`} />
               <span className="text-[10px] font-medium">TPO</span>
             </button>
 
@@ -8610,11 +8385,11 @@ function AppContent() {
               onClick={() => handleTabChange('Test')}
               className={`flex flex-col items-center justify-center gap-0.5 transition-all ${
                 activeTab === 'Test' 
-                  ? 'text-[#005f61]' 
+                  ? 'text-[#1a6b3c]' 
                   : 'text-gray-500'
               }`}
             >
-              <ClipboardCheck className={`w-5 h-5 ${activeTab === 'Test' ? 'text-[#005f61]' : 'text-gray-500'}`} />
+              <ClipboardCheck className={`w-5 h-5 ${activeTab === 'Test' ? 'text-[#1a6b3c]' : 'text-gray-500'}`} />
               <span className="text-[10px] font-medium">Test</span>
             </button>
 
@@ -8622,11 +8397,11 @@ function AppContent() {
               onClick={() => handleTabChange('Question Types')}
               className={`flex flex-col items-center justify-center gap-0.5 transition-all ${
                 activeTab === 'Question Types' 
-                  ? 'text-[#005f61]' 
+                  ? 'text-[#1a6b3c]' 
                   : 'text-gray-500'
               }`}
             >
-              <LayoutGrid className={`w-5 h-5 ${activeTab === 'Question Types' ? 'text-[#005f61]' : 'text-gray-500'}`} />
+              <LayoutGrid className={`w-5 h-5 ${activeTab === 'Question Types' ? 'text-[#1a6b3c]' : 'text-gray-500'}`} />
               <span className="text-[10px] font-medium">Types</span>
             </button>
 
@@ -8634,11 +8409,11 @@ function AppContent() {
               onClick={() => handleTabChange('Training')}
               className={`flex flex-col items-center justify-center gap-0.5 transition-all ${
                 activeTab === 'Training'
-                  ? 'text-[#005f61]'
+                  ? 'text-[#1a6b3c]'
                   : 'text-gray-500'
               }`}
             >
-              <GraduationCap className={`w-5 h-5 ${activeTab === 'Training' ? 'text-[#005f61]' : 'text-gray-500'}`} />
+              <GraduationCap className={`w-5 h-5 ${activeTab === 'Training' ? 'text-[#1a6b3c]' : 'text-gray-500'}`} />
               <span className="text-[10px] font-medium">Train</span>
             </button>
 
@@ -8646,22 +8421,22 @@ function AppContent() {
               onClick={() => handleTabChange('History')}
               className={`flex flex-col items-center justify-center gap-0.5 transition-all ${
                 activeTab === 'History' 
-                  ? 'text-[#005f61]' 
+                  ? 'text-[#1a6b3c]' 
                   : 'text-gray-500'
               }`}
             >
-              <Clock className={`w-5 h-5 ${activeTab === 'History' ? 'text-[#005f61]' : 'text-gray-500'}`} />
+              <Clock className={`w-5 h-5 ${activeTab === 'History' ? 'text-[#1a6b3c]' : 'text-gray-500'}`} />
               <span className="text-[10px] font-medium">History</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* Password Modal for TOEFL Prep */}
+      {/* Password Modal for TOEIC Prep */}
       {showPasswordModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999] p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-            <h2 className="text-2xl font-bold text-[#2d5a5d] mb-4">TOEFL Prep 접근</h2>
+            <h2 className="text-2xl font-bold text-[#2d5a5d] mb-4">TOEIC Prep 접근</h2>
             <p className="text-gray-600 mb-6">관리자 비밀번호를 입력해주세요.</p>
             <input
               type="password"

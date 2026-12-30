@@ -6,7 +6,7 @@ export function Footer() {
           <div className="space-y-4">
             <div className="flex items-center space-x-3">
               <div className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-4 py-2 rounded-xl shadow-lg">
-                <span className="font-bold">TOEFL</span>
+                <span className="font-bold">TOEIC</span>
               </div>
               <div>
                 <div className="text-xl font-bold">Aim for 120</div>
@@ -14,7 +14,7 @@ export function Footer() {
               </div>
             </div>
             <p className="text-gray-300 leading-relaxed">
-              Professional TOEFL preparation platform with TPO 1-75 full practice tests, 1:1 exam interface simulation, helping you achieve your study abroad dreams
+              Professional TOEIC preparation platform with TPO 1-75 full practice tests, 1:1 exam interface simulation, helping you achieve your study abroad dreams
             </p>
             <div className="flex space-x-4">
               <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center hover:scale-110 transition-transform cursor-pointer shadow-lg">
@@ -57,8 +57,8 @@ export function Footer() {
             <h4 className="text-lg font-semibold">Support</h4>
             <ul className="space-y-2 text-gray-300">
               <li>Hotline: 400-888-0120</li>
-              <li>WeChat: toefl120</li>
-              <li>Email: service@toefl120.cn</li>
+              <li>WeChat: toeic120</li>
+              <li>Email: service@toeic120.cn</li>
               <li>Hours: 9:00 AM - 9:00 PM</li>
             </ul>
             <div className="bg-gradient-to-r from-orange-400 to-yellow-400 text-gray-900 p-3 rounded-lg">
@@ -70,7 +70,7 @@ export function Footer() {
         
         <div className="border-t border-gray-700 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-400 text-sm">
-            © 2024 TOEFL Practice Platform. All Rights Reserved.
+            © 2024 TOEIC Practice Platform. All Rights Reserved.
           </p>
           <div className="flex space-x-6 mt-4 md:mt-0">
             <a href="#" className="text-gray-400 hover:text-white text-sm transition-colors">Privacy Policy</a>

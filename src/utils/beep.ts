@@ -1,6 +1,6 @@
 /**
  * playBeep — 짧은 삐 소리 (Web Audio API, 외부 파일 불필요)
- * freq: Hz (default 880 = A5, TOEFL 시험과 유사한 고음)
+ * freq: Hz (default 880 = A5, TOEIC 시험과 유사한 고음)
  * duration: ms (default 200)
  *
  * 중복 방지: 짧은 시간(락 윈도우) 안에 여러 번 호출되면 첫 호출만 소리를 내고

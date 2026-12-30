@@ -285,7 +285,7 @@ function ScreenHeader({
         <div
           className="text-white text-base md:text-2xl font-['Inter',_sans-serif] font-bold tracking-wide cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1.5"
           onClick={onHome}
-         title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+         title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
       </div>
       <div className="flex items-center gap-1.5 md:gap-3">
         <button className="flex items-center gap-1.5 md:gap-3 bg-[#0A6068] border border-white rounded-lg px-2.5 py-1.5 md:px-5 md:py-2 hover:bg-[#084d52] transition-colors">
@@ -908,7 +908,7 @@ export function ListeningM1Wrapper({ initialScreen, onHome, onComplete, onScreen
     }
   };
 
-  // 정답(라디오) 선택 시 3초 뒤 자동 다음 문제 — 실제 TOEFL 리스닝 흐름 (리뷰 포함)
+  // 정답(라디오) 선택 시 3초 뒤 자동 다음 문제 — 실제 TOEIC 리스닝 흐름 (리뷰 포함)
   // 이 래퍼가 렌더링하는 문제 화면 내부의 라디오에만 반응하도록 범위 제한
   const flowRef = useRef<HTMLDivElement>(null);
   const autoNextTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -930,15 +930,15 @@ export function ListeningM1Wrapper({ initialScreen, onHome, onComplete, onScreen
   // Hardware/browser Back button (dispatched from App.tsx) reuses this same goBack
   useEffect(() => {
     const handler = () => goBack();
-    window.addEventListener('toefl:hardware-back', handler);
-    return () => window.removeEventListener('toefl:hardware-back', handler);
+    window.addEventListener('toeic:hardware-back', handler);
+    return () => window.removeEventListener('toeic:hardware-back', handler);
   }, [currentScreen]);
 
   // Hardware/browser Forward button (dispatched from App.tsx) reuses this same goNext
   useEffect(() => {
     const handler = () => goNext();
-    window.addEventListener('toefl:hardware-forward', handler);
-    return () => window.removeEventListener('toefl:hardware-forward', handler);
+    window.addEventListener('toeic:hardware-forward', handler);
+    return () => window.removeEventListener('toeic:hardware-forward', handler);
   }, [currentScreen]);
 
   const handleRestore = () => {

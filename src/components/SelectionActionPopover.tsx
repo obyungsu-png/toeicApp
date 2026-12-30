@@ -20,8 +20,8 @@ export const HIGHLIGHT_COLORS = [
   { key: 'pink', value: '#ffd6e8' },
 ];
 
-const DEFAULT_UNDERLINE_KEY = 'toefl_default_underline_color';
-const DEFAULT_HIGHLIGHT_KEY = 'toefl_default_highlight_color';
+const DEFAULT_UNDERLINE_KEY = 'toeic_default_underline_color';
+const DEFAULT_HIGHLIGHT_KEY = 'toeic_default_highlight_color';
 
 /** AI 튜터 액션 타입 */
 export type AiTutorAction = 'explain' | 'translate' | 'analyze' | 'rewrite';
@@ -35,20 +35,20 @@ const AI_TUTOR_ACTIONS: { key: AiTutorAction; label: string }[] = [
 ];
 
 /**
- * 드래그 AI 튜터 API 호출 — 우측 ToeflAiWidget 과 동일한 공용 클라이언트(callAi) 사용.
+ * 드래그 AI 튜터 API 호출 — 우측 ToeicAiWidget 과 동일한 공용 클라이언트(callAi) 사용.
  * 모델(GLM/Claude)은 사용자가 우측 위젯에서 선택한 것을 그대로 이어받음 (localStorage 저장).
  * GLM 이든 Claude 든 모두 Vercel 서버리스 프록시 경유 → 클라이언트 키 노출 없음.
  */
 async function callAiTutor(action: AiTutorAction, selectedText: string): Promise<string> {
   const prompts: Record<AiTutorAction, string> = {
-    explain: `다음 TOEFL 지문의 선택된 텍스트를 간결하게 설명해줘 (3~5줄, 한국어): "${selectedText}"`,
+    explain: `다음 TOEIC 지문의 선택된 텍스트를 간결하게 설명해줘 (3~5줄, 한국어): "${selectedText}"`,
     translate: `다음 텍스트를 한국어로 자연스럽게 번역해줘 (직역+의역 병기, 3~4줄): "${selectedText}"`,
-    analyze: `다음 TOEFL 텍스트의 문법 구조와 핵심 포인트를 분석해줘 (3~5줄, 한국어): "${selectedText}"`,
+    analyze: `다음 TOEIC 텍스트의 문법 구조와 핵심 포인트를 분석해줘 (3~5줄, 한국어): "${selectedText}"`,
     rewrite: `다음 텍스트를 더 쉬운 영어로 paraphrase해줘. 한국어 설명도 한 줄 추가: "${selectedText}"`,
   };
   const provider = readPreferredAiModel();
   const raw = await callAi(
-    'TOEFL 튜터. 핵심만 간결하게 답변. 마크다운 금지. 줄바꿈으로 구조화.',
+    'TOEIC 튜터. 핵심만 간결하게 답변. 마크다운 금지. 줄바꿈으로 구조화.',
     prompts[action],
     provider,
     400,

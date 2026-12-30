@@ -634,7 +634,7 @@ export function FillBlanksEditor({ onSave, initialPassage, initialBlanks, testTy
           <div className="space-y-4">
             <div className="bg-gray-100 rounded-lg p-2">
               <div className="bg-[#1e6b73] h-10 flex items-center px-4 rounded-t">
-                <span className="text-white font-bold text-sm">*toefl ibt</span>
+                <span className="text-white font-bold text-sm">*toeic ibt</span>
               </div>
               <div className="bg-white p-6 md:p-10 rounded-b">
                 <h2 className="text-xl md:text-2xl font-bold text-center text-black mb-6 font-['Segoe_UI',_Tahoma,_Geneva,_Verdana,_sans-serif]">
@@ -667,7 +667,7 @@ export function FillBlanksEditor({ onSave, initialPassage, initialBlanks, testTy
           <div className="space-y-4">
             <div className="bg-gray-100 rounded-lg p-2">
               <div className="bg-[#1e6b73] h-10 flex items-center justify-between px-4 rounded-t">
-                <span className="text-white font-bold text-sm">*toefl ibt - Test Mode</span>
+                <span className="text-white font-bold text-sm">*toeic ibt - Test Mode</span>
                 {showResults && (
                   <div className="flex items-center gap-2">
                     <span className={`text-sm font-bold px-3 py-1 rounded-full ${

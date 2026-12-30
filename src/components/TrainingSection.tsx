@@ -25,15 +25,6 @@ const questionTypesBySubject = {
     { id: 'function', name: 'Short Conversation', icon: BarChart3, description: '대화 기능 파악' },
     { id: 'attitude', name: 'Announcements', icon: BookOpen, description: '화자 태도 파악' },
     { id: 'academic-talk', name: 'Academic Talk', icon: Target, description: '학술 강의 이해' }
-  ],
-  'Writing': [
-    { id: 'build-sentence', name: 'Build a Sentence', icon: BookOpen, description: '문장 구조 만들기 연습' },
-    { id: 'write-email', name: 'Write an Email', icon: BarChart3, description: '이메일 작성 연습' },
-    { id: 'academic-discussion', name: 'Academic Discussion', icon: BookOpen, description: '학술 토론 작문 과제' }
-  ],
-  'Speaking': [
-    { id: 'listen-repeat', name: 'Listen and Repeat', icon: BookOpen, description: '듣고 따라 말하기' },
-    { id: 'take-interview', name: 'Take an Interview', icon: BarChart3, description: '인터뷰 응답 과제' }
   ]
 };
 
@@ -107,7 +98,7 @@ interface TrainingSectionProps {
 }
 
 interface ActiveTrainingSession {
-  subject: 'Reading' | 'Listening' | 'Writing' | 'Speaking';
+  subject: 'Reading' | 'Listening';
   questionType: string;
   difficulty: '쉬움' | '보통' | '어려움';
   questions: TPOQuestion[];
@@ -243,10 +234,6 @@ export function TrainingSection({
       setSelectedSubject('Listening');
     } else if (path.includes('/reading')) {
       setSelectedSubject('Reading');
-    } else if (path.includes('/writing')) {
-      setSelectedSubject('Writing');
-    } else if (path.includes('/speaking')) {
-      setSelectedSubject('Speaking');
     }
   }, [location]);
   
@@ -256,9 +243,7 @@ export function TrainingSection({
     try {
       const subjectRoutes: Record<string, string> = {
         'Reading': '/specialized-training/reading',
-        'Listening': '/specialized-training/listening',
-        'Writing': '/specialized-training/writing',
-        'Speaking': '/specialized-training/speaking'
+        'Listening': '/specialized-training/listening'
       };
       navigate(subjectRoutes[subject] || '/specialized-training');
     } catch (e) {
@@ -583,7 +568,7 @@ export function TrainingSection({
           
           {/* Tabs for Subject Selection */}
           <div className="flex gap-2 border-b-2 border-gray-200">
-            {['Reading', 'Listening', 'Writing', 'Speaking'].map((subject) => (
+            {['Reading', 'Listening'].map((subject) => (
               <button
                 key={subject}
                 onClick={() => {

@@ -1,7 +1,7 @@
 {
-  "name": "TOEFL Allmyexam",
+  "name": "TOEIC Allmyexam",
   "short_name": "Allmyexam",
-  "description": "TOEFL practice and test prep",
+  "description": "TOEIC practice and test prep",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

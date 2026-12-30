@@ -729,7 +729,7 @@ export function ReadDailyLifeTemplates({
       }
 
       case 'flyer': {
-        // 원본 TOEFL 시험지의 flyer 스타일: 색배경 헤더 없이 단순한 테두리 박스,
+        // 원본 TOEIC 시험지의 flyer 스타일: 색배경 헤더 없이 단순한 테두리 박스,
         // 상단에 굵은 검정 제목, 자유 흐름의 본문 문단들 (heading 없이).
         return (
           <div className="border-2 rounded-lg p-5 space-y-4" style={{ borderColor: c + '80' }}>
@@ -1017,7 +1017,7 @@ export function ReadDailyLifeTemplates({
               /* Preview */
               <div className="bg-gray-100 rounded-lg p-3">
                 <div className="bg-[#1e6b73] h-8 flex items-center px-4 rounded-t">
-                  <span className="text-white font-bold text-xs">*toefl ibt - Preview</span>
+                  <span className="text-white font-bold text-xs">*toeic ibt - Preview</span>
                 </div>
                 <div className="bg-white p-6 rounded-b">
                   <h2 className="text-xl font-['Inter',_sans-serif] font-bold text-center mb-6">
@@ -1571,7 +1571,7 @@ export function renderDailyLifePassage(passageText: string): React.ReactNode | n
     }
 
     case 'flyer': {
-      // 원본 TOEFL 시험지의 flyer 스타일: 색배경 헤더 없이 단순한 테두리 박스,
+      // 원본 TOEIC 시험지의 flyer 스타일: 색배경 헤더 없이 단순한 테두리 박스,
       // 상단에 굵은 검정 제목, 자유 흐름의 본문 문단들 (heading 없이).
       return (
         <div className="border-2 rounded-lg p-3 md:p-5 space-y-3 md:space-y-4" style={{ borderColor: c + '80' }}>

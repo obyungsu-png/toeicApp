@@ -1,5 +1,5 @@
 /**
- * 2026 TOEFL iBT Band Score (1.0 – 6.0, 0.5 단위)
+ * 2026 TOEIC iBT Band Score (1.0 – 6.0, 0.5 단위)
  *
  * ETS 는 2026-01-21 부터 각 영역을 1~6점 밴드(0.5 단위, 총 11단계)로 환산한다.
  * Reading/Listening 은 정답 개수(raw)를 섹션별 raw max 로 선형 스케일한 뒤 밴드표에 매핑.

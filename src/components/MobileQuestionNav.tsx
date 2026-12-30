@@ -20,7 +20,7 @@ interface MobileQuestionNavProps {
  * -----------------------------------------------------------------------------
  *  - 기본은 하단 Back/Home/Next 바 전체 숨김 (더 넓은 콘텐츠 영역 확보).
  *  - onBack / onNext 가 전달되면 모든 화면에서 자동 가로 스와이프 이동 가능.
- *  - 상단 타이틀(*toefl ibt) 클릭으로 홈 이동. Back/Next 는 상단 바에 이미 있음.
+ *  - 상단 타이틀(*toeic ibt) 클릭으로 홈 이동. Back/Next 는 상단 바에 이미 있음.
  *  - 레거시 호환: showFooter=true 를 넘기면 예전 하단 바가 다시 렌더링된다.
  */
 export function MobileQuestionNav({

@@ -14,7 +14,7 @@
   // the SPA fallback (index.html) instead, which the browser rejects since
   // it isn't valid JS. The fix is simply to reload once to pick up the
   // latest index.html (with correct, current chunk filenames).
-  const RELOAD_FLAG = 'toefl_chunk_reload_once';
+  const RELOAD_FLAG = 'toeic_chunk_reload_once';
   const isStaleChunkError = (message: string) =>
     /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/i.test(message);
 

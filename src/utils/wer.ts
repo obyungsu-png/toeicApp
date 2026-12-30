@@ -1,7 +1,7 @@
 /**
  * wer.ts — Word Error Rate (WER) 계산 유틸리티
  * -----------------------------------------------------------------------------
- * 2026 개편 TOEFL Speaking 'Listen & Repeat' 채점용.
+ * 2026 개편 TOEIC Speaking 'Listen & Repeat' 채점용.
  *
  * WER = (S + D + I) / N
  *   S = substitutions (치환)
@@ -124,7 +124,7 @@ export function calculateWer(reference: string, hypothesis: string): WerResult {
 }
 
 /**
- * WER 정확도 → 2026 TOEFL Speaking Band (0~6) 변환
+ * WER 정확도 → 2026 TOEIC Speaking Band (0~6) 변환
  * Listen & Repeat는 Exactness & Recall 위주이므로 정확도 기반 산정.
  *   accuracy >= 0.98 → 6.0 (완벽 재현)
  *   accuracy >= 0.90 → 5.0~5.5

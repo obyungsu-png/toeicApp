@@ -132,7 +132,7 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
     throw new Error('fetchWithRetry: unreachable');
   };
   
-  const [activeTab, setActiveTab] = useState<'toefl-easy' | 'toefl-hard' | 'custom' | 'etymology' | 'junior'>('toefl-easy');
+  const [activeTab, setActiveTab] = useState<'toeic-easy' | 'toeic-hard' | 'custom' | 'etymology' | 'junior'>('toeic-easy');
   const [step, setStep] = useState(1);
   const [selectedDays, setSelectedDays] = useState<number[]>([]);
   const [selectedWords, setSelectedWords] = useState<SATWord[]>([]);
@@ -148,7 +148,7 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
   const [engToKorSynonymCount, setEngToKorSynonymCount] = useState(0);
   const [korToEngTableCount, setKorToEngTableCount] = useState(0);
   const [korToEngSynonymCount, setKorToEngSynonymCount] = useState(0);
-  const [toeflDefinitionCount, setToeflDefinitionCount] = useState(0);
+  const [toeicDefinitionCount, setToeicDefinitionCount] = useState(0);
   
   const [showTest, setShowTest] = useState(false);
   const [testTypeSelection, setTestTypeSelection] = useState<'multiple' | 'subjective' | 'mixed' | 'flashcard'>('multiple');
@@ -259,7 +259,7 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
   const availableWords = useMemo(() => {
     const words: SATWord[] = [];
 
-    // 모든 탭(custom, etymology, toefl-easy, toefl-hard)에서 dayNumber 필드 기반 필터링
+    // 모든 탭(custom, etymology, toeic-easy, toeic-hard)에서 dayNumber 필드 기반 필터링
     selectedDays.forEach(dayId => {
       const dayWords = wordsFromDB.filter((word: any) => word.dayNumber === dayId);
       words.push(...dayWords);
@@ -305,16 +305,16 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
   // Calculate total questions
   const totalQuestions = useMemo(() => {
     return engToKorTableCount + engToKorSynonymCount + 
-           korToEngTableCount + korToEngSynonymCount + toeflDefinitionCount;
-  }, [engToKorTableCount, engToKorSynonymCount, korToEngTableCount, korToEngSynonymCount, toeflDefinitionCount]);
+           korToEngTableCount + korToEngSynonymCount + toeicDefinitionCount;
+  }, [engToKorTableCount, engToKorSynonymCount, korToEngTableCount, korToEngSynonymCount, toeicDefinitionCount]);
 
   // Calculate maximum total questions available
   const maxTotalQuestions = maxCounts.headwords + maxCounts.synonyms;
 
   // Calculate headword and synonym question counts separately
   const headwordQuestions = useMemo(() => {
-    return engToKorTableCount + korToEngTableCount + toeflDefinitionCount;
-  }, [engToKorTableCount, korToEngTableCount, toeflDefinitionCount]);
+    return engToKorTableCount + korToEngTableCount + toeicDefinitionCount;
+  }, [engToKorTableCount, korToEngTableCount, toeicDefinitionCount]);
 
   const synonymQuestions = useMemo(() => {
     return engToKorSynonymCount + korToEngSynonymCount;
@@ -333,7 +333,7 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
         setKorToEngTableCount(0);
         setEngToKorSynonymCount(0);
         setKorToEngSynonymCount(0);
-        setToeflDefinitionCount(0);
+        setToeicDefinitionCount(0);
       }
       
       return newDays;
@@ -582,7 +582,7 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
     const blob = await Packer.toBlob(doc);
     const fileName = mode === 'test' ? '시험지' : mode === 'answer' ? '답안지' : '시험지_답안지';
     const dayFileTag = formatDayFileTag(selectedDays);
-    saveAs(blob, `TOEFL_어휘_${dirLabel}_${fileName}${dayFileTag ? `_${dayFileTag}` : ''}_${dateStr}.docx`);
+    saveAs(blob, `TOEIC_어휘_${dirLabel}_${fileName}${dayFileTag ? `_${dayFileTag}` : ''}_${dateStr}.docx`);
     setShowWordDownloadModal(false);
     setShowUnifiedDownloadModal(false);
   };
@@ -748,7 +748,7 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
     const dirLabel = direction === 'eng_to_kor' ? '영한' : direction === 'kor_to_eng' ? '한영' : '영영';
     const fileName = mode === 'test' ? '시험지' : mode === 'answer' ? '답안지' : '시험지_답안지';
     const dayFileTag = formatDayFileTag(selectedDays);
-    pdfDoc.save(`TOEFL_어휘_${dirLabel}_${fileName}${dayFileTag ? `_${dayFileTag}` : ''}_${dateStr}.pdf`);
+    pdfDoc.save(`TOEIC_어휘_${dirLabel}_${fileName}${dayFileTag ? `_${dayFileTag}` : ''}_${dateStr}.pdf`);
     setShowPdfDownloadModal(false);
     setShowUnifiedDownloadModal(false);
   };
@@ -823,8 +823,8 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
           {/* Tabs */}
           <div className="flex border-b-2 border-gray-200">
             {([
-              { key: 'toefl-easy' as const, label: 'TOEFL 어휘 학습 vol.1', short: '어휘 vol.1' },
-              { key: 'toefl-hard' as const, label: 'TOEFL 어휘 학습 vol.2', short: '어휘 vol.2' },
+              { key: 'toeic-easy' as const, label: 'TOEIC 어휘 학습 vol.1', short: '어휘 vol.1' },
+              { key: 'toeic-hard' as const, label: 'TOEIC 어휘 학습 vol.2', short: '어휘 vol.2' },
               { key: 'etymology' as const, label: '기출단어', short: '기출' },
               { key: 'custom' as const, label: '참고서 영단어', short: '참고서' },
               { key: 'junior' as const, label: '중3+고1 영단어 vol.5', short: 'vol.5' },
@@ -857,10 +857,10 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
         {/* Tab Description */}
         <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-blue-50 rounded-lg border border-blue-200">
           <p className="text-sm text-blue-800">
-            {activeTab === 'toefl-easy'
-              ? '50일, 1,500개 TOEFL 필수 어휘를 마스터하세요. (vol.1)'
-              : activeTab === 'toefl-hard'
-              ? '50일, 1,500개 TOEFL 고급 어휘를 마스터하요. (vol.2)'
+            {activeTab === 'toeic-easy'
+              ? '50일, 1,500개 TOEIC 필수 어휘를 마스터하세요. (vol.1)'
+              : activeTab === 'toeic-hard'
+              ? '50일, 1,500개 TOEIC 고급 어휘를 마스터하요. (vol.2)'
               : activeTab === 'custom'
               ? 'CMS에서 추가한 참고서 영단어로 학습하세요.'
               : activeTab === 'junior'
@@ -1043,7 +1043,7 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
                           onChange={(e) => {
                             const newValue = parseInt(e.target.value) || 0;
                             // Check against headword limit
-                            const currentHeadwordUsage = korToEngTableCount + toeflDefinitionCount;
+                            const currentHeadwordUsage = korToEngTableCount + toeicDefinitionCount;
                             const maxHeadwordAllowed = maxCounts.headwords - currentHeadwordUsage;
                             setEngToKorTableCount(Math.min(newValue, Math.max(0, maxHeadwordAllowed)));
                           }}
@@ -1137,7 +1137,7 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
                           onChange={(e) => {
                             const newValue = parseInt(e.target.value) || 0;
                             // Check against headword limit
-                            const currentHeadwordUsage = engToKorTableCount + toeflDefinitionCount;
+                            const currentHeadwordUsage = engToKorTableCount + toeicDefinitionCount;
                             const maxHeadwordAllowed = maxCounts.headwords - currentHeadwordUsage;
                             setKorToEngTableCount(Math.min(newValue, Math.max(0, maxHeadwordAllowed)));
                           }}
@@ -1204,7 +1204,7 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
                     </div>
                   </div>
 
-                  {/* TOEFL 정의 Section */}
+                  {/* TOEIC 정의 Section */}
                   <div className="space-y-2 sm:space-y-3">
                     <div className="flex items-center gap-2">
                       <span className="text-gray-800">영영풀이 →</span>
@@ -1227,7 +1227,7 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
                       </div>
                       <div className="flex items-center gap-2">
                         <button
-                          onClick={() => setToeflDefinitionCount(Math.max(0, toeflDefinitionCount - 1))}
+                          onClick={() => setToeicDefinitionCount(Math.max(0, toeicDefinitionCount - 1))}
                           className="w-10 h-10 rounded border flex items-center justify-center hover:bg-gray-50 text-xl"
                           style={{ borderColor: '#d1d5db' }}
                         >
@@ -1235,14 +1235,14 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
                         </button>
                         <input
                           type="text"
-                          value={toeflDefinitionCount || ''}
+                          value={toeicDefinitionCount || ''}
                           placeholder="0"
                           onChange={(e) => {
                             const newValue = parseInt(e.target.value) || 0;
                             // Check against headword limit
                             const currentHeadwordUsage = engToKorTableCount + korToEngTableCount;
                             const maxHeadwordAllowed = maxCounts.headwords - currentHeadwordUsage;
-                            setToeflDefinitionCount(Math.min(newValue, Math.max(0, maxHeadwordAllowed)));
+                            setToeicDefinitionCount(Math.min(newValue, Math.max(0, maxHeadwordAllowed)));
                           }}
                           onFocus={(e) => e.target.select()}
                           className="w-20 px-3 py-2 border rounded text-center focus:outline-none"
@@ -1253,7 +1253,7 @@ export function SATVocaPage({ testType = 'SAT', onBack, onSaveResult }: SATVocaP
                             if (headwordQuestions + 1 > maxCounts.headwords) {
                               alert(`표제어 제수는 최대 ${maxCounts.headwords}개까지만 선택할 수 있습니다.`);
                             } else {
-                              setToeflDefinitionCount(toeflDefinitionCount + 1);
+                              setToeicDefinitionCount(toeicDefinitionCount + 1);
                             }
                           }}
                           className="w-10 h-10 rounded border flex items-center justify-center hover:bg-gray-50 text-xl"

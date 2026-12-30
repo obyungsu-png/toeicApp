@@ -8,7 +8,7 @@ const http = require('http');
 // CLAUDE_PROXY_ORIGIN은 Electron에서 절대 URL로 호출할 Vercel 프록시의 origin.
 // 환경변수 CLAUDE_PROXY_ORIGIN이 있으면 사용, 없으면 패키지명 기반 추정 URL.
 const CLAUDE_PROXY_ORIGIN = process.env.CLAUDE_PROXY_ORIGIN
-  || 'https://toefl-allmyexam.vercel.app';
+  || 'https://toeic-allmyexam.vercel.app';
 
 // Google Translate TTS (고품질 음성 합성용)
 const GOOGLE_TTS_ORIGIN = 'https://translate.google.com';

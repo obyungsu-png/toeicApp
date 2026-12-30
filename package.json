@@ -1,5 +1,5 @@
 {
-  "name": "toefl-allmyexam",
+  "name": "toeic-allmyexam",
   "version": "0.1.6",
   "private": true,
   "type": "module",
@@ -94,8 +94,8 @@
     "electron:preview": "cross-env ELECTRON_DEV=true electron electron/main.cjs"
   },
   "build": {
-    "appId": "com.toefl.allmyexam",
-    "productName": "TOEFL Allmyexam",
+    "appId": "com.toeic.allmyexam",
+    "productName": "TOEIC Allmyexam",
     "directories": {
       "output": "dist-electron"
     },

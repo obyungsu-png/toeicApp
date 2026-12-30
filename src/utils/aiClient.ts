@@ -15,14 +15,14 @@ const isElectron =
 // ── GLM 설정 ─────────────────────────────────────────────────────────────
 const GLM_PROXY_ENDPOINT = isElectron
   ? (import.meta.env.VITE_GLM_PROXY_URL as string | undefined) ||
-    'https://toefl-allmyexam.vercel.app/api/glm/chat/completions'
+    'https://toeic-allmyexam.vercel.app/api/glm/chat/completions'
   : '/api/glm/chat/completions';
 const GLM_MODEL = 'glm-4-flash';
 
 // ── Claude 설정 ──────────────────────────────────────────────────────────
 const CLAUDE_PROXY_ENDPOINT = isElectron
   ? (import.meta.env.VITE_CLAUDE_PROXY_URL as string | undefined) ||
-    'https://toefl-allmyexam.vercel.app/api/claude/chat/completions'
+    'https://toeic-allmyexam.vercel.app/api/claude/chat/completions'
   : '/api/claude/chat/completions';
 const CLAUDE_MODEL = 'claude-sonnet-5';
 
@@ -100,7 +100,7 @@ export function safeJsonParse(text: string): any | null {
 /**
  * 사용자가 선택한 AI 모델 저장/불러오기 — 우측 AI 튜터 + 드래그 AI 공통.
  */
-const AI_MODEL_STORAGE_KEY = 'toefl_ai_model_pref';
+const AI_MODEL_STORAGE_KEY = 'toeic_ai_model_pref';
 export function readPreferredAiModel(): AiProvider {
   try {
     const v = localStorage.getItem(AI_MODEL_STORAGE_KEY);

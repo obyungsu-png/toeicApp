@@ -6,7 +6,7 @@ import { SERVER_BASE_URL, getServerHeaders } from '../utils/apiConfig';
 export interface Subscription {
   id: string;
   email: string;
-  plan: 'Digital TOEFL' | 'High School Success' | 'Free';
+  plan: 'Digital TOEIC' | 'High School Success' | 'Free';
   startDate: string;
   expiryDate: string;
   paymentMethod: 'PayPal' | 'QR Code' | 'Credit Card' | 'Bank Transfer' | 'None';
@@ -20,7 +20,7 @@ export function SubscriptionManagement() {
   const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
   const [formData, setFormData] = useState<Partial<Subscription>>({
     email: '',
-    plan: 'Digital TOEFL',
+    plan: 'Digital TOEIC',
     startDate: new Date().toISOString().split('T')[0],
     expiryDate: '',
     paymentMethod: 'PayPal',
@@ -74,7 +74,7 @@ export function SubscriptionManagement() {
     const newSubscription: Subscription = {
       id: Date.now().toString(),
       email: formData.email!,
-      plan: formData.plan as any || 'Digital TOEFL',
+      plan: formData.plan as any || 'Digital TOEIC',
       startDate: formData.startDate!,
       expiryDate: formData.expiryDate!,
       paymentMethod: formData.paymentMethod as any || 'PayPal',
@@ -86,7 +86,7 @@ export function SubscriptionManagement() {
     setShowAddForm(false);
     setFormData({
       email: '',
-      plan: 'Digital TOEFL',
+      plan: 'Digital TOEIC',
       startDate: new Date().toISOString().split('T')[0],
       expiryDate: '',
       paymentMethod: 'PayPal',
@@ -111,7 +111,7 @@ export function SubscriptionManagement() {
     setEditingSubscription(null);
     setFormData({
       email: '',
-      plan: 'Digital TOEFL',
+      plan: 'Digital TOEIC',
       startDate: new Date().toISOString().split('T')[0],
       expiryDate: '',
       paymentMethod: 'PayPal',
@@ -192,7 +192,7 @@ export function SubscriptionManagement() {
               setEditingSubscription(null);
               setFormData({
                 email: '',
-                plan: 'Digital TOEFL',
+                plan: 'Digital TOEIC',
                 startDate: new Date().toISOString().split('T')[0],
                 expiryDate: '',
                 paymentMethod: 'PayPal',
@@ -276,7 +276,7 @@ export function SubscriptionManagement() {
                 onChange={(e) => setFormData({ ...formData, plan: e.target.value as any })}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2d5a5d]"
               >
-                <option value="Digital TOEFL">Digital TOEFL</option>
+                <option value="Digital TOEIC">Digital TOEIC</option>
                 <option value="High School Success">High School Success</option>
                 <option value="Free">Free</option>
               </select>

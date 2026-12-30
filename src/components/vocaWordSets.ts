@@ -38,8 +38,8 @@ export function seededShuffle<T>(array: T[], seed: number): T[] {
   return shuffled;
 }
 
-// TOEFL + TOEIC vocabulary database - 2,000 words (50 days × 40 words)
-const toeflToeicWordDatabase: SATWord[] = [
+// TOEIC + TOEIC vocabulary database - 2,000 words (50 days × 40 words)
+const toeicToeicWordDatabase: SATWord[] = [
   // DAY 1 (Words 1-40)
   { english: "accomplish", korean: "성취하다", definition: "to succeed in doing or completing something", synonyms: "achieve, complete, fulfill" },
   { english: "accurate", korean: "정확한", definition: "correct in all details; exact", synonyms: "precise, exact, correct" },
@@ -463,7 +463,7 @@ const toeflToeicWordDatabase: SATWord[] = [
 
 // Shuffle the database once with a fixed seed to create a consistent random order
 // This ensures each DAY has words starting with different letters (not alphabetically sorted)
-const shuffledDatabase = seededShuffle(toeflToeicWordDatabase, 54321);
+const shuffledDatabase = seededShuffle(toeicToeicWordDatabase, 54321);
 
 // Generate words for a specific day (1-50)
 export function generateSATWordsForDay(day: number): SATWord[] {

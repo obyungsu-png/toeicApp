@@ -31,7 +31,7 @@ export function LandingPage({ onStartTest }: LandingPageProps) {
           style={{ animation: 'slideDown 0.5s ease-out' }}
         >
           <p className="font-semibold text-sm text-white">
-            New TOEFL practice experience is now live{' '}
+            New TOEIC practice experience is now live{' '}
             <span
               className="inline-block origin-[70%_70%]"
               style={{ animation: 'wave 1.5s infinite' }}
@@ -57,7 +57,7 @@ export function LandingPage({ onStartTest }: LandingPageProps) {
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1e6b73] to-[#2d8a8c] flex items-center justify-center shadow-md shadow-[#1e6b73]/20">
             <span className="text-white font-black text-sm">T</span>
           </div>
-          <span className="font-black text-xl tracking-tight text-gray-900">TOEFL TPO</span>
+          <span className="font-black text-xl tracking-tight text-gray-900">TOEIC TPO</span>
         </div>
         <ul className="hidden md:flex gap-7 text-[13px] font-semibold uppercase text-gray-600">
           <li className="cursor-pointer relative group hover:text-[#1e6b73] transition-colors">
@@ -122,9 +122,9 @@ export function LandingPage({ onStartTest }: LandingPageProps) {
               Your gateway to international success. Recognized in 160+ countries worldwide.
             </span>
             <span className="hidden md:inline">
-              The TOEFL test is more than an exam — it's your gateway to international success.
+              The TOEIC test is more than an exam — it's your gateway to international success.
               From top university admissions to global career advancement and cross-cultural connections,
-              your TOEFL score validates your English proficiency on the world stage.
+              your TOEIC score validates your English proficiency on the world stage.
             </span>
           </p>
 
@@ -162,7 +162,7 @@ export function LandingPage({ onStartTest }: LandingPageProps) {
             <img
               loading="lazy"
               src="https://images.unsplash.com/photo-1631061184412-b18f5fb1dc70?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600"
-              alt="High school student studying TOEFL"
+              alt="High school student studying TOEIC"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               style={{ animation: 'floatY 6s ease-in-out infinite' }}
@@ -232,8 +232,8 @@ export function LandingPage({ onStartTest }: LandingPageProps) {
             For Institutions
           </h3>
           <p className="text-xs md:text-sm text-gray-500 leading-relaxed">
-            <span className="md:hidden">TOEFL education solutions</span>
-            <span className="hidden md:inline">Effective TOEFL education solutions to help students achieve their goals.</span>
+            <span className="md:hidden">TOEIC education solutions</span>
+            <span className="hidden md:inline">Effective TOEIC education solutions to help students achieve their goals.</span>
           </p>
         </div>
 
@@ -267,7 +267,7 @@ export function LandingPage({ onStartTest }: LandingPageProps) {
           </h3>
           <p className="text-xs md:text-sm text-gray-500 leading-relaxed">
             <span className="md:hidden">Study abroad support tools</span>
-            <span className="hidden md:inline">All-in-one TOEFL learning support tools for study abroad preparation.</span>
+            <span className="hidden md:inline">All-in-one TOEIC learning support tools for study abroad preparation.</span>
           </p>
         </div>
       </section>

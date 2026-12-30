@@ -1,13 +1,13 @@
 import React from 'react';
 
-interface ToeflTestScreenProps {
+interface ToeicTestScreenProps {
   testBankType: 'tpo' | 'test' | 'training';
   currentTest?: { section: string } | null | undefined;
   onBackToHome: () => void;
   onContinue: () => void;
 }
 
-export const ToeflTestScreen: React.FC<ToeflTestScreenProps> = ({
+export const ToeicTestScreen: React.FC<ToeicTestScreenProps> = ({
   testBankType,
   currentTest,
   onBackToHome,
@@ -21,7 +21,7 @@ export const ToeflTestScreen: React.FC<ToeflTestScreenProps> = ({
           <div 
             className="text-white text-2xl font-bold tracking-wider cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1.5"
             onClick={onBackToHome}
-           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
         </div>
         {/* Continue Button */}
         <button 

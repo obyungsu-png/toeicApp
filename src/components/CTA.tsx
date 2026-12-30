@@ -8,7 +8,7 @@ export function CTA() {
         <Card className="relative overflow-hidden bg-gradient-to-br from-white via-blue-50 to-purple-50 border-0 shadow-2xl p-8 lg:p-16 text-center">
           <div className="relative z-10">
             <h2 className="text-3xl lg:text-5xl font-bold text-gray-900 mb-6">
-              Begin Your TOEFL
+              Begin Your TOEIC
               <br />
               <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
                 Journey to Score 120
@@ -16,7 +16,7 @@ export function CTA() {
             </h2>
             
             <p className="text-xl text-gray-600 mb-10 max-w-2xl mx-auto">
-              Join over 100,000 students using the most professional TOEFL preparation platform
+              Join over 100,000 students using the most professional TOEIC preparation platform
               <br />
               TPO 1-75 full practice tests with 1:1 exam simulation
             </p>
@@ -53,7 +53,7 @@ export function CTA() {
                     <span className="text-white text-2xl">📧</span>
                   </div>
                   <h4 className="text-lg font-semibold text-gray-900 mb-2">Email</h4>
-                  <p className="text-gray-600">service@toefl120.cn</p>
+                  <p className="text-gray-600">service@toeic120.cn</p>
                 </div>
               </div>
             </div>

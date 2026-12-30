@@ -231,7 +231,7 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* TOEFL Test Frame - Mobile responsive header, buttons & tabs
+/* TOEIC Test Frame - Mobile responsive header, buttons & tabs
    Targets all reading question screens (h-16 teal headers) globally */
 @media (max-width: 639px) {
   /* Header bar: shrink height & padding */

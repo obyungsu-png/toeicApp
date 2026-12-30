@@ -37,9 +37,7 @@ interface TestPageProps {
   setTestBankType: (type: any) => void;
   setShowListeningIntro: (show: boolean | string) => void;
   setShowReadingIntro: (show: boolean) => void;
-  setShowWritingIntro: (show: boolean) => void;
-  setShowSpeakingIntro: (show: boolean) => void;
-  setShowToeflTest: (show: boolean) => void;
+  setShowToeicTest: (show: boolean) => void;
   onStartTest?: (testNumber: number, section: string) => void;
   onReviewTest?: (testNumber: number, section: string) => void;
   TestCard: any;
@@ -59,9 +57,7 @@ export function TestPage({
   setTestBankType,
   setShowListeningIntro,
   setShowReadingIntro,
-  setShowWritingIntro,
-  setShowSpeakingIntro,
-  setShowToeflTest,
+  setShowToeicTest,
   onStartTest,
   onReviewTest,
   TestCard,
@@ -144,7 +140,7 @@ export function TestPage({
     for (const r of tResults) {
       if (!r.testNumber) continue;
       const cat = r.category || '';
-      if (!['Reading','Listening','Speaking','Writing'].includes(cat)) continue;
+      if (!['Reading','Listening'].includes(cat)) continue;
       const completed = r.status === 'completed' || (r.answeredCount ?? 0) > 0 || (r.correctAnswers ?? 0) > 0;
       if (!completed) continue;
       if (!perTest.has(r.testNumber)) perTest.set(r.testNumber, new Set());
@@ -524,9 +520,7 @@ export function TestPage({
                   setTestBankType('test');
                   if (section === 'Listening') setShowListeningIntro(true);
                   else if (section === 'Reading') setShowReadingIntro(true);
-                  else if (section === 'Writing') setShowWritingIntro(true);
-                  else if (section === 'Speaking') setShowSpeakingIntro(true);
-                  else setShowToeflTest(true);
+                  else setShowToeicTest(true);
                 };
 
                 const handleReviewTest = (section: string) => {

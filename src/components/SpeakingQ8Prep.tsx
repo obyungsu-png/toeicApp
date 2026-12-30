@@ -114,7 +114,7 @@ export function SpeakingQ8Prep({ onNext, onHome, onVolumeClick, isVolumeOpen, vo
           <div
             className="text-white text-base md:text-2xl font-['Inter',_sans-serif] font-bold tracking-wide cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1.5"
             onClick={onHome}
-           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toefl ibt</span></div>
+           title="홈으로 이동" role="button" aria-label="홈으로 이동"><svg className="w-4 h-4 md:w-5 md:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>*toeic ibt</span></div>
         </div>
 
         <div className="flex items-center gap-1.5 md:gap-3">
@@ -160,7 +160,7 @@ export function SpeakingQ8Prep({ onNext, onHome, onVolumeClick, isVolumeOpen, vo
       </div>
       {/* Main Content */}
       <div className="flex-1 flex flex-col bg-white overflow-y-auto">
-        {/* 실제 TOEFL처럼: Start/Review 모두 동일한 고정 안내 문구를 사진 위에 표시.
+        {/* 실제 TOEIC처럼: Start/Review 모두 동일한 고정 안내 문구를 사진 위에 표시.
             인터뷰 질문 스크립트(오디오로만 들려주는 내용)는 노출하지 않음. */}
         <div className="pt-6 md:pt-8 pb-3 md:pb-6 flex-shrink-0">
           <h1 className="text-lg md:text-2xl font-bold text-gray-900 text-center">Please answer the interviewer's questions.</h1>
