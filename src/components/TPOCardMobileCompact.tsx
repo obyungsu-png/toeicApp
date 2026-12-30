@@ -30,7 +30,7 @@ const SECTION_SHORT: Record<SectionKey, string> = {
   Reading: 'R', Listening: 'L',
 };
 
-const BRAND = '#005f61';  // 기존 teal 유지
+const BRAND = '#0f5132';  // green 액센트
 
 /** 섹션 결과 요약 */
 interface SectionSummary {
@@ -256,7 +256,7 @@ export function TPOCardMobileCompact({
               active: 'text-white shadow-sm scale-[1.02]',
             }[state];
             const inlineStyle: React.CSSProperties = state === 'done'
-              ? { backgroundColor: '#e8f1f0', color: BRAND, borderColor: `${BRAND}30`, borderWidth: 1 }
+              ? { backgroundColor: '#e6f0ea', color: BRAND, borderColor: `${BRAND}30`, borderWidth: 1 }
               : state === 'active'
               ? { backgroundColor: BRAND }
               : {};

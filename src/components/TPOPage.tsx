@@ -177,7 +177,7 @@ export function TPOPage({
     <button
       className={`flex items-center gap-1 px-3 md:px-4 py-1.5 md:py-2 rounded-full font-semibold text-xs md:text-sm transition-all duration-200 whitespace-nowrap ${
         active
-          ? 'bg-[#2d7a7c] text-white shadow-md'
+          ? 'bg-[#1a6b3c] text-white shadow-md'
           : 'bg-[#f5f5f5] text-gray-500 border border-gray-200 hover:bg-gray-100 hover:border-gray-300'
       }`}
       onClick={onClick}
@@ -202,8 +202,8 @@ export function TPOPage({
           : 'bg-white text-gray-500 border border-gray-150 hover:bg-gray-50'
       }`}
       style={{
-        backgroundColor: active ? '#005f61' : undefined,
-        borderColor: active ? '#005f61' : '#eceeed',
+        backgroundColor: active ? '#0f5132' : undefined,
+        borderColor: active ? '#0f5132' : '#eceeed',
       }}
     >
       {label}
@@ -356,7 +356,7 @@ export function TPOPage({
               )}
               <div className="flex-1 flex flex-col md:flex-row items-center justify-between gap-3 w-full">
                 <div className="flex-1 text-center md:text-left">
-                  <h3 className="text-[#2d5a5d] mb-1 text-sm md:text-base font-bold">{displayAd.title}</h3>
+                  <h3 className="text-[#1a6b3c] mb-1 text-sm md:text-base font-bold">{displayAd.title}</h3>
                   <p className="text-gray-600 text-xs md:text-sm">{displayAd.content}</p>
                 </div>
                 {displayAd.buttonText && (
@@ -379,22 +379,22 @@ export function TPOPage({
           {/* Band Focus 라이트 히어로 — 흰 배경 + teal 액센트 */}
           <div className="px-4 pt-3 pb-2">
             <div
-              className="relative overflow-hidden rounded-2xl p-4 pb-3.5 bg-white border border-[#005f61]/15"
+              className="relative overflow-hidden rounded-2xl p-4 pb-3.5 bg-white border border-[#0f5132]/15"
               style={{
-                boxShadow: '0 1px 2px rgba(0, 95, 97, 0.04), 0 2px 8px -4px rgba(0, 95, 97, 0.08)',
+                boxShadow: '0 1px 2px rgba(15, 81, 50, 0.04), 0 2px 8px -4px rgba(15, 81, 50, 0.08)',
               }}
             >
               {/* 좌측 액센트 바 */}
               <div
                 className="absolute left-0 top-4 bottom-4 w-1 rounded-r"
-                style={{ background: 'linear-gradient(180deg, #005f61, #00bcd4)' }}
+                style={{ background: 'linear-gradient(180deg, #0f5132, #16a34a)' }}
               />
               {/* 은은한 데코 */}
-              <div className="absolute -top-10 -right-8 w-28 h-28 rounded-full bg-[#005f61]/[0.04]" />
-              <div className="absolute -bottom-10 -right-20 w-32 h-32 rounded-full bg-[#00bcd4]/[0.03]" />
+              <div className="absolute -top-10 -right-8 w-28 h-28 rounded-full bg-[#0f5132]/[0.04]" />
+              <div className="absolute -bottom-10 -right-20 w-32 h-32 rounded-full bg-[#16a34a]/[0.03]" />
 
               {/* eyebrow */}
-              <div className="relative pl-2 text-[9.5px] font-extrabold tracking-[0.18em] uppercase text-[#005f61]">
+              <div className="relative pl-2 text-[9.5px] font-extrabold tracking-[0.18em] uppercase text-[#0f5132]">
                 Your Target · {heroStats.targetMonth}
               </div>
 
@@ -402,10 +402,10 @@ export function TPOPage({
               <h2 className="relative pl-2 mt-1 font-extrabold leading-[1.05] tracking-tight text-[22px] text-gray-900">
                 목표 {heroStats.goal}점
                 {heroStats.remaining !== null && heroStats.remaining > 0 && (
-                  <><br /><span className="text-gray-700">까지 </span><span style={{ color: '#005f61' }}>{heroStats.remaining}점</span></>
+                  <><br /><span className="text-gray-700">까지 </span><span style={{ color: '#0f5132' }}>{heroStats.remaining}점</span></>
                 )}
                 {heroStats.remaining === 0 && (
-                  <span className="block text-[14px] mt-0.5" style={{ color: '#005f61' }}>목표 도달!</span>
+                  <span className="block text-[14px] mt-0.5" style={{ color: '#0f5132' }}>목표 도달!</span>
                 )}
                 {heroStats.remaining === null && (
                   <span className="block text-[12px] text-gray-500 mt-0.5 font-medium">첫 TPO 응시 후 측정 시작</span>
@@ -418,7 +418,7 @@ export function TPOPage({
                   className="font-extrabold leading-none tabular-nums tracking-tight"
                   style={{
                     fontSize: '46px',
-                    color: heroStats.latestBand !== null ? '#005f61' : '#cbd0cf',
+                    color: heroStats.latestBand !== null ? '#0f5132' : '#cbd0cf',
                   }}
                 >
                   {heroStats.latestBand ?? '—'}
@@ -436,7 +436,7 @@ export function TPOPage({
                 {heroStats.weekDelta !== null && heroStats.weekDelta !== 0 && (
                   <>
                     <span className="text-gray-300 mx-1.5">·</span>
-                    이번 주 <b style={{ color: heroStats.weekDelta > 0 ? '#005f61' : '#dc2626' }}>
+                    이번 주 <b style={{ color: heroStats.weekDelta > 0 ? '#0f5132' : '#dc2626' }}>
                       {heroStats.weekDelta > 0 ? '+' : ''}{heroStats.weekDelta}점
                     </b>
                   </>
@@ -543,7 +543,7 @@ export function TPOPage({
               <div className="flex items-center gap-2 pt-1">
                 <span className="text-xs text-gray-500">필터:</span>
                 {yearFilter !== 'all' && (
-                  <span className="text-xs bg-[#2d7a7c]/10 text-[#2d7a7c] px-2 py-0.5 rounded-full font-medium">{yearFilter}년</span>
+                  <span className="text-xs bg-[#1a6b3c]/10 text-[#1a6b3c] px-2 py-0.5 rounded-full font-medium">{yearFilter}년</span>
                 )}
                 {monthFilter !== 'all' && (
                   <span className="text-xs bg-[#e67e22]/10 text-[#e67e22] px-2 py-0.5 rounded-full font-medium">{MONTH_NAMES[(monthFilter as number) - 1]}</span>
@@ -651,7 +651,7 @@ export function TPOPage({
         }
 
         const prevNextBase = 'group inline-flex items-center gap-2 rounded-xl px-3 md:px-4 py-2 font-semibold transition-all select-none border';
-        const prevNextActive = 'text-[#2d7a7c] border-[#2d7a7c]/25 bg-white hover:bg-[#2d7a7c] hover:text-white hover:border-[#2d7a7c] hover:shadow-md active:scale-[0.97]';
+        const prevNextActive = 'text-[#1a6b3c] border-[#1a6b3c]/25 bg-white hover:bg-[#1a6b3c] hover:text-white hover:border-[#1a6b3c] hover:shadow-md active:scale-[0.97]';
         const prevNextDisabled = 'text-gray-300 border-gray-100 bg-gray-50 cursor-not-allowed';
 
         return (
@@ -681,8 +681,8 @@ export function TPOPage({
                       aria-current={p === currentPage ? 'page' : undefined}
                       className={`min-w-[32px] md:min-w-[36px] h-8 md:h-9 px-2 rounded-lg text-sm font-semibold transition-all tabular-nums ${
                         p === currentPage
-                          ? 'bg-gradient-to-br from-[#2d7a7c] to-[#1e6b73] text-white shadow-md scale-105'
-                          : 'text-gray-600 hover:bg-[#e6f2f2] hover:text-[#2d7a7c] active:scale-95'
+                          ? 'bg-gradient-to-br from-[#1a6b3c] to-[#14532d] text-white shadow-md scale-105'
+                          : 'text-gray-600 hover:bg-[#e6f0ea] hover:text-[#1a6b3c] active:scale-95'
                       }`}
                     >
                       {p}

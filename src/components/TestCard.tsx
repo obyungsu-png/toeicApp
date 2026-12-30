@@ -23,10 +23,10 @@ export function TestCard({ number, displayNumber, onStartTest, onReviewTest, onC
   const [hoveredSection, setHoveredSection] = useState<string | null>(null);
   const [isHovered, setIsHovered] = useState(false);
 
-  const hoverBgClass = 'bg-gradient-to-r from-[#e3f2fd] to-[#bbdefb] shadow-md';
-  const defaultBgClass = 'bg-white hover:bg-gradient-to-r hover:from-blue-50 hover:to-blue-100';
-  const buttonHoverClass = 'bg-gradient-to-r from-[#2563eb] to-[#3b82f6] text-white shadow-md transform scale-105';
-  const continueHoverClass = 'bg-gradient-to-r from-[#0D9488] to-[#14B8A6] text-white shadow-md transform scale-105';
+  const hoverBgClass = 'bg-gradient-to-r from-[#e6f0ea] to-[#d4eadf] shadow-md';
+  const defaultBgClass = 'bg-white hover:bg-gradient-to-r hover:from-green-50 hover:to-green-100';
+  const buttonHoverClass = 'bg-gradient-to-r from-[#16a34a] to-[#22c55e] text-white shadow-md transform scale-105';
+  const continueHoverClass = 'bg-gradient-to-r from-[#16a34a] to-[#22c55e] text-white shadow-md transform scale-105';
 
   const handleSectionClick = (section: string) => {
     if (isLocked && onUnlockClick) {
@@ -104,7 +104,7 @@ export function TestCard({ number, displayNumber, onStartTest, onReviewTest, onC
               {hasProgress && (
                 <div 
                   className={`flex items-center justify-center h-[18px] sm:h-[22px] md:h-[26px] lg:h-[28px] rounded-[9px] sm:rounded-[11px] md:rounded-[13px] lg:rounded-[14px] px-1.5 sm:px-2 md:px-3 transition-all duration-300 cursor-pointer shadow-sm ${
-                    hoveredSection === sectionName.toLowerCase() ? continueHoverClass : 'bg-[#E6F7F5] text-[#0D9488] hover:bg-[#CCEFEC]'
+                    hoveredSection === sectionName.toLowerCase() ? continueHoverClass : 'bg-[#e8f5ee] text-[#16a34a] hover:bg-[#d4eadf]'
                   }`}
                   onClick={() => handleContinueClick(sectionType)}
                 >
@@ -151,7 +151,7 @@ export function TestCard({ number, displayNumber, onStartTest, onReviewTest, onC
           {isHovered && (
             <button
               onClick={onUnlockClick}
-              className="bg-gradient-to-r from-[#3b82f6] to-[#2563eb] text-white px-6 py-3 rounded-full font-bold shadow-xl transform hover:scale-110 transition-all duration-300 flex items-center gap-2"
+              className="bg-gradient-to-r from-[#22c55e] to-[#16a34a] text-white px-6 py-3 rounded-full font-bold shadow-xl transform hover:scale-110 transition-all duration-300 flex items-center gap-2"
             >
               <Lock className="w-5 h-5" />
               Unlock Now
@@ -160,7 +160,7 @@ export function TestCard({ number, displayNumber, onStartTest, onReviewTest, onC
         </div>
       )}
 
-      <div className="bg-gradient-to-r from-[#2d7a7c] to-[#3d8a8c] rounded-t-[12px] shadow-md flex items-center justify-between px-4 py-3 min-h-[52px]">
+      <div className="bg-gradient-to-r from-[#1a6b3c] to-[#2a7d4f] rounded-t-[12px] shadow-md flex items-center justify-between px-4 py-3 min-h-[52px]">
         <p className="font-['Inter',_sans-serif] text-white text-xl sm:text-2xl font-bold tracking-wide">{customTitle || `Test ${displayNumber ?? number}`}</p>
         {testData && (testData.year || testData.month) && (
           <div className="flex items-center gap-1.5 shrink-0">
@@ -180,9 +180,9 @@ export function TestCard({ number, displayNumber, onStartTest, onReviewTest, onC
 
       {/* Date Memo - read only, managed by admin via CMS */}
       {dateMemo && !/demonstration/i.test(dateMemo) && (
-        <div className="px-3 sm:px-4 py-1.5 bg-[#f0fafa] border-b border-[#d1e8e8] flex items-center gap-1.5">
-          <CalendarDays className="w-3 h-3 text-[#2d7a7c] shrink-0" />
-          <span className="text-[10px] sm:text-xs text-[#2d7a7c] font-medium">{dateMemo}</span>
+        <div className="px-3 sm:px-4 py-1.5 bg-[#eef5f0] border-b border-[#d4e2da] flex items-center gap-1.5">
+          <CalendarDays className="w-3 h-3 text-[#1a6b3c] shrink-0" />
+          <span className="text-[10px] sm:text-xs text-[#1a6b3c] font-medium">{dateMemo}</span>
         </div>
       )}
 
