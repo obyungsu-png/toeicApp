@@ -11,7 +11,7 @@
  * 4. 캐시된 blob URL이 있으면 사용, 없으면 원격 URL 사용
  */
 
-const DB_NAME = 'toeic_media_cache';
+const DB_NAME = 'toefl_media_cache';
 const STORE_NAME = 'media';
 const DB_VERSION = 1;
 
@@ -214,6 +214,50 @@ function extractMediaUrls(obj: any, urls: Set<string>): void {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────
+//  사진 먼저 받기 — 사진은 작고(수십 KB) 음원은 커서, 섞어 받으면 사진이 음원 뒤로 밀린다.
+//  Image 객체를 들고 있으면 같은 주소의 <img> 는 다시 받지 않고 바로 그려진다.
+// ─────────────────────────────────────────────────────────────────
+const warmImages = new Map<string, { img: HTMLImageElement; ready: Promise<void>; loaded: boolean }>();
+const MAX_WARM_IMAGES = 200;
+
+/** 이 주소의 사진을 이미 다 받아 두었는지 */
+export const isPictureWarm = (url: string): boolean => !!warmImages.get(url)?.loaded;
+
+function warmPicture(url: string): Promise<void> {
+  const had = warmImages.get(url);
+  if (had) return had.ready;
+  const img = new Image();
+  const entry = { img, loaded: false, ready: Promise.resolve() };
+  entry.ready = new Promise<void>(resolve => {
+    img.onload = () => { entry.loaded = true; resolve(); };
+    img.onerror = () => { warmImages.delete(url); resolve(); }; // 다음에 다시 받는다
+  });
+  img.src = url;
+  warmImages.set(url, entry);
+  if (warmImages.size > MAX_WARM_IMAGES) warmImages.delete(warmImages.keys().next().value!);
+  return entry.ready;
+}
+
+/** 문제 자료 안의 사진(…imageUrl)을 모두 미리 받는다. 사이트에 든 사진(/speaking-images/…)도 받는다 */
+export async function warmPictures(data: unknown): Promise<void> {
+  const urls = new Set<string>();
+  const walk = (o: any) => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) { o.forEach(walk); return; }
+    for (const [key, value] of Object.entries(o)) {
+      if (typeof value === 'string') { if (/imageUrl$/i.test(key) && /^(https?:|\/)/.test(value)) urls.add(value); }
+      else walk(value);
+    }
+  };
+  walk(data);
+  // 곧 보일 앞쪽 사진이 뒤쪽 사진과 다투지 않게 첫 사진부터, 나머지는 세 장씩 차례대로 받는다
+  const queue = [...urls];
+  const first = queue.shift();
+  if (first) await warmPicture(first);
+  await Promise.all([0, 1, 2].map(async () => { for (let url = queue.shift(); url; url = queue.shift()) await warmPicture(url); }));
+}
+
 export async function preloadAllMedia(
   testData: any[],
   onProgress?: (cached: number, total: number) => void
@@ -262,7 +306,7 @@ let audioGeneration = 0;
 //  잡히지 않으므로, 생성 시점에 여기 값을 적용하고 슬라이더 변경 시 활성 오디오
 //  전체에 재전파한다.
 // ─────────────────────────────────────────────────────────────────
-const VOLUME_STORAGE_KEY = 'toeic-volume';
+const VOLUME_STORAGE_KEY = 'toefl-volume';
 let currentVolume: number = (() => {
   try {
     const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(VOLUME_STORAGE_KEY) : null;

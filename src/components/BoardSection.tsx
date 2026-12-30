@@ -1,15 +1,17 @@
 /**
  * BoardSection.tsx — Board 탭 (History 옆)
  * -----------------------------------------------------------------------------
- * 두 가지 서브 섹션:
+ * 세 가지 서브 섹션:
  *   1) Q&A      : 학생이 질문을 올리고 선생님(관리자)이 답변하는 게시판
- *   2) Materials: 학원 공식 학습 자료방 (기존 StudyMaterialsRoom 재사용)
+ *   2) PDF      : TPO 시험지 · 단어 시험지 내려받기
+ *   3) Materials: 학원 공식 학습 자료방 (기존 StudyMaterialsRoom 재사용)
  *
  * 관리자(isAdmin=true) 는 답변 작성/수정/삭제, 글 숨김/노출 토글이 가능.
  */
-import { useEffect, useMemo, useState, lazy, Suspense } from 'react';
+import { useEffect, useMemo, useState, Suspense } from 'react';
+import { lazy } from '../utils/loadChunk';
 import {
-  MessageSquare, FolderOpen, Loader2, Plus, Pencil, Trash2, X, Save,
+  MessageSquare, FolderOpen, FileText, Loader2, Plus, Pencil, Trash2, X, Save,
   CheckCircle2, Clock, ExternalLink, EyeOff, RefreshCw, Search,
 } from 'lucide-react';
 import {
@@ -20,9 +22,14 @@ import {
   buildQuestionKey, parseQuestionKey, formatQuestionLabel,
   type QuestionFamily, type QuestionSection,
 } from '../utils/questionKey';
+import type { TpoPdfRoomProps } from './TpoPdfRoom';
 
 const StudyMaterialsRoom = lazy(() =>
   import('./StudyMaterialsRoom').then(m => ({ default: m.StudyMaterialsRoom }))
+);
+
+const TpoPdfRoom = lazy(() =>
+  import('./TpoPdfRoom').then(m => ({ default: m.TpoPdfRoom }))
 );
 
 interface BoardSectionProps {
@@ -31,9 +38,13 @@ interface BoardSectionProps {
   isLoggedIn?: boolean;
   studentName?: string;
   onRequestLogin?: () => void;
+  /** 관리자 비밀번호 창 열기 (자료방) */
+  onAdmin?: () => void;
+  /** PDF 탭에 쓰는 TPO 목록과 이용 권한 검사 */
+  pdf: Omit<TpoPdfRoomProps, 'themeColor'>;
 }
 
-type SubTab = 'qa' | 'materials';
+type SubTab = 'qa' | 'pdf' | 'materials';
 
 /** 카테고리 색상 — StudyMaterialsRoom 과 동일 톤 */
 function categoryColor(cat: string | null): string {
@@ -67,24 +78,26 @@ export function BoardSection({
   isLoggedIn = false,
   studentName,
   onRequestLogin,
+  onAdmin,
+  pdf,
 }: BoardSectionProps) {
   const [sub, setSub] = useState<SubTab>('qa');
 
   return (
-    <div className="p-3 md:p-6 max-w-5xl mx-auto">
+    <div className="p-3 md:px-8 md:py-5 mx-auto max-w-[1600px]">
       {/* 상단 배너 */}
       <div
-        className="mb-5 rounded-2xl p-5 md:p-6 shadow-sm"
+        className="mb-3 rounded-xl px-4 py-2.5 md:px-5 md:py-3"
         style={{ background: `linear-gradient(135deg, ${themeColor}, ${themeColor}dd)` }}
       >
-        <div className="text-white">
-          <h2 className="text-xl md:text-2xl font-extrabold flex items-center gap-2">
-            <MessageSquare className="w-6 h-6" />
+        <div className="text-white flex flex-wrap items-center gap-x-4 gap-y-0.5">
+          <h2 className="text-lg md:text-xl font-extrabold flex items-center gap-2">
+            <MessageSquare className="w-5 h-5" />
             Board
           </h2>
-          <p className="text-xs md:text-sm text-white/90 mt-1 leading-relaxed max-w-xl">
+          <p className="text-xs md:text-sm text-white/90">
             궁금한 점을 <b>질문</b>으로 올리면 선생님이 답변해 드립니다.
-            수업과 관련된 <b>학습 자료</b> 도 이곳에서 다운로드 받을 수 있어요.
+            수업과 관련된 <b>학습 자료</b>와 <b>TPO 시험지 PDF</b>도 여기서 내려받을 수 있어요.
           </p>
         </div>
       </div>
@@ -92,6 +105,7 @@ export function BoardSection({
       {/* 서브 탭 */}
       <div className="flex items-center gap-1 mb-4 border-b border-gray-200">
         <SubTabButton active={sub === 'qa'}        label="Q&A"       icon={MessageSquare} onClick={() => setSub('qa')}        themeColor={themeColor} />
+        <SubTabButton active={sub === 'pdf'}       label="PDF"       icon={FileText}      onClick={() => setSub('pdf')}       themeColor={themeColor} />
         <SubTabButton active={sub === 'materials'} label="Materials" icon={FolderOpen}    onClick={() => setSub('materials')} themeColor={themeColor} />
       </div>
 
@@ -103,9 +117,13 @@ export function BoardSection({
           studentName={studentName}
           onRequestLogin={onRequestLogin}
         />
+      ) : sub === 'pdf' ? (
+        <Suspense fallback={<div className="p-10 text-center text-gray-500"><Loader2 className="w-6 h-6 mx-auto animate-spin mb-2" />PDF 불러오는 중…</div>}>
+          <TpoPdfRoom themeColor={themeColor} {...pdf} />
+        </Suspense>
       ) : (
         <Suspense fallback={<div className="p-10 text-center text-gray-500"><Loader2 className="w-6 h-6 mx-auto animate-spin mb-2" />Materials 불러오는 중…</div>}>
-          <StudyMaterialsRoom themeColor={themeColor} isAdmin={isAdmin} />
+          <StudyMaterialsRoom themeColor={themeColor} isAdmin={isAdmin} onAdmin={onAdmin} />
         </Suspense>
       )}
     </div>
@@ -118,14 +136,14 @@ function SubTabButton({ active, label, icon: Icon, onClick, themeColor }: {
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold border-b-2 transition-all ${
+      className={`flex items-center gap-1.5 px-4 py-2.5 text-sm md:text-lg font-bold border-b-2 transition-all ${
         active
           ? 'bg-opacity-5'
           : 'text-gray-500 border-transparent hover:text-gray-700 hover:bg-gray-50'
       }`}
       style={active ? { color: themeColor, borderColor: themeColor } : {}}
     >
-      <Icon className="w-4 h-4" />
+      <Icon className="w-4 h-4 md:w-5 md:h-5" />
       {label}
     </button>
   );
@@ -196,7 +214,7 @@ function QASection({
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="제목·내용·작성자 검색"
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2"
+            className="w-full pl-9 pr-3 py-2 md:py-2.5 text-sm md:text-base border border-gray-200 rounded-lg focus:outline-none focus:ring-2"
             style={{ ['--th' as any]: themeColor, boxShadow: 'none' }}
           />
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -206,7 +224,7 @@ function QASection({
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-2.5 py-1.5 text-xs font-bold rounded-md transition-colors ${
+              className={`px-2.5 py-1.5 md:px-3.5 md:py-2 text-xs md:text-sm font-bold rounded-md transition-colors ${
                 filter === f ? 'bg-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
               }`}
               style={filter === f ? { color: themeColor } : {}}
@@ -228,7 +246,7 @@ function QASection({
             setEditing(null);
             setShowForm(true);
           }}
-          className="flex items-center gap-1.5 text-xs md:text-sm px-3 py-2 rounded-lg font-bold text-white hover:opacity-90 shadow-sm"
+          className="flex items-center gap-1.5 text-xs md:text-base px-3 py-2 md:px-4 rounded-lg font-bold text-white hover:opacity-90 shadow-sm"
           style={{ backgroundColor: themeColor }}
         >
           <Plus className="w-4 h-4" />
@@ -312,7 +330,7 @@ function PostCard({ post, themeColor, isAdmin, onEdit, onDelete, onAnswer }: {
       {/* 헤더 */}
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-full text-left px-3 md:px-4 py-3 flex items-start gap-3"
+        className="w-full text-left px-3 md:px-5 py-3 md:py-4 flex items-start gap-3"
       >
         {/* 답변 상태 */}
         <div className="shrink-0 mt-0.5">
@@ -346,7 +364,7 @@ function PostCard({ post, themeColor, isAdmin, onEdit, onDelete, onAnswer }: {
                 📖 {formatQuestionLabel(post.question_key)}
               </span>
             )}
-            <h3 className="text-sm md:text-base font-semibold text-gray-900 truncate">
+            <h3 className="text-sm md:text-lg font-semibold text-gray-900 truncate">
               {post.title}
             </h3>
             {!post.is_visible && (
@@ -355,7 +373,7 @@ function PostCard({ post, themeColor, isAdmin, onEdit, onDelete, onAnswer }: {
               </span>
             )}
           </div>
-          <div className="text-[11px] text-gray-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
+          <div className="text-[11px] md:text-sm text-gray-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
             <span className="font-medium text-gray-600">{post.author_name}</span>
             <span>·</span>
             <span>{timeAgo(post.created_at)}</span>
@@ -363,7 +381,7 @@ function PostCard({ post, themeColor, isAdmin, onEdit, onDelete, onAnswer }: {
             {answered && <span className="ml-1 font-semibold" style={{ color: themeColor }}>· 답변 완료</span>}
           </div>
           {!open && (
-            <p className="text-xs text-gray-500 mt-1 line-clamp-1">{post.body}</p>
+            <p className="text-xs md:text-base text-gray-500 mt-1 line-clamp-1">{post.body}</p>
           )}
         </div>
 
@@ -374,10 +392,10 @@ function PostCard({ post, themeColor, isAdmin, onEdit, onDelete, onAnswer }: {
 
       {/* 상세 */}
       {open && (
-        <div className="px-3 md:px-4 pb-3 md:pb-4">
+        <div className="px-3 md:px-5 pb-3 md:pb-5">
           {/* 질문 본문 */}
           <div className="pt-3 border-t border-gray-100">
-            <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
+            <p className="text-sm md:text-base text-gray-700 whitespace-pre-wrap leading-relaxed">
               {post.body}
             </p>
           </div>
@@ -395,7 +413,7 @@ function PostCard({ post, themeColor, isAdmin, onEdit, onDelete, onAnswer }: {
                   <span className="text-[10px] text-gray-500">· {timeAgo(post.answered_at)}</span>
                 )}
               </div>
-              <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
+              <p className="text-sm md:text-base text-gray-800 whitespace-pre-wrap leading-relaxed">
                 {post.answer_body}
               </p>
               {post.answer_link && (

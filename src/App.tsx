@@ -19,7 +19,9 @@ const QuestionUploader = lazy(() => import('./components/QuestionUploader').then
 const QuestionTypesSection = lazy(() => import('./components/QuestionTypesSection').then(m => ({ default: m.QuestionTypesSection })));
 const AdManagement = lazy(() => import('./components/AdManagement').then(m => ({ default: m.AdManagement })));
 const TPOPage = lazy(() => import('./components/TPOPage').then(m => ({ default: m.TPOPage })));
-const TestPage = lazy(() => import('./components/TestPage').then(m => ({ default: m.TestPage })));
+const BankPage = lazy(() => import('./components/bank/BankPage'));
+import type { BankAccess } from './components/bank/BankPage';
+const TpoReview = lazy(() => import('./components/review/TpoReview').then(m => ({ default: m.TpoReview })));
 import { ResizableReadingLayout } from './components/ResizableReadingLayout';
 import { ImageWithFallback } from './components/figma/ImageWithFallback';
 import { VolumeControl, useVolumeControl } from './components/VolumeControl';
@@ -542,6 +544,7 @@ function AppContent() {
   const [selectedAnswer10, setSelectedAnswer10] = useState<string | null>(null);
 
   const [isReviewMode, setIsReviewMode] = useState(false);
+  const [tpoReviewSection, setTpoReviewSection] = useState<ReviewSection | null>(null);
   const [reviewTrainingRequest, setReviewTrainingRequest] = useState<ReviewPatternTrainingRequest | null>(null);
   const [isAiTutorOpen, setIsAiTutorOpen] = useState(false);
   const [currentListeningReviewScreen, setCurrentListeningReviewScreen] = useState<M1Screen | M2Screen | null>(null);
@@ -579,6 +582,8 @@ function AppContent() {
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [isPasswordCorrect, setIsPasswordCorrect] = useState(false);
+  /** 관리자(자료방/문제은행)에서 비밀번호를 입력해도 현재 탭에 머물게 한다 */
+  const stayAfterPasswordRef = useRef(false);
   const TOEIC_PREP_PASSWORD = 'sw21qa00';
   const APP_CACHE_VERSION = 'v1';
   const APP_CACHE_TTL_MS = 30 * 60 * 1000;
@@ -899,6 +904,8 @@ function AppContent() {
       setIsPasswordCorrect(true);
       setShowPasswordModal(false);
       setPasswordInput('');
+      // 자료방 · 문제은행의 [관리자]에서 열었으면 현재 탭에 머문다
+      if (stayAfterPasswordRef.current) { stayAfterPasswordRef.current = false; return; }
       setActiveTab('TOEIC Prep');
       navigate('/admin');
     } else {
@@ -2302,6 +2309,47 @@ function AppContent() {
     invalidateUserProfileCache(); // 프로필 캐시도 함께 무효화
   };
 
+  // 문제은행(Test 탭 · 전문훈련)은 수강생만 풀 수 있다. TPO 와 같은 검사(로그인 + 수강 기간 + 기기)를 쓴다
+  const [bankAccess, setBankAccess] = useState<BankAccess>('checking');
+  const [bankAccessTry, setBankAccessTry] = useState(0);
+  useEffect(() => {
+    if (activeTab !== 'Test' && activeTab !== 'Training') return;
+    if (isPasswordCorrect) { setBankAccess('ok'); return; }
+    let gone = false;
+    setBankAccess('checking');
+    // 로그인 전 결과가 캐시에 남으면 로그인 직후 TPO 가 막히므로, 로그인한 뒤에만 캐시하는 검사를 쓴다
+    (isLoggedIn ? runAccessCheck() : checkUserAccess(true)).then(r => {
+      if (gone) return;
+      if (!r.allowed) setActivationReason(r.reason || '등록된 활성화 코드가 필요합니다. 코드를 입력해주세요.');
+      setBankAccess(r.allowed ? 'ok' : isLoggedIn ? 'code' : 'login');
+    }).catch(() => { if (!gone) setBankAccess('error'); });
+    return () => { gone = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, isLoggedIn, isPasswordCorrect, bankAccessTry]);
+  const unlockBank = () => {
+    setPendingPaidTest(null);
+    if (bankAccess === 'login') { setShowLoginForm(true); setLoginFormKey(prev => prev + 1); }
+    else if (bankAccess === 'code') setShowActivationModal(true);
+    else setBankAccessTry(n => n + 1);
+  };
+
+  // Board > PDF: TPO 시작 버튼과 같은 이용 권한을 확인한다. 막히면 로그인 · 코드 창을 띄운다
+  const requestPdfAccess = async (testNumber: number): Promise<boolean> => {
+    if (isPasswordCorrect || isFreeContent('tpo', testNumber)) return true;
+    setPendingPaidTest(null);
+    if (!isLoggedIn) {
+      setShowLoginForm(true);
+      setLoginFormKey(prev => prev + 1);
+      return false;
+    }
+    const cached = accessCacheRef.current;
+    const access = cached && Date.now() - cached.at < ACCESS_CACHE_TTL ? cached.result : await runAccessCheck();
+    if (access.allowed) return true;
+    setActivationReason(access.reason || '등록된 활성화 코드가 필요합니다. 코드를 입력해주세요.');
+    setShowActivationModal(true);
+    return false;
+  };
+
   const launchSection = async (
     testNumber: number,
     section: string,
@@ -2356,6 +2404,10 @@ function AppContent() {
     setCurrentTest({ tpoNumber: testNumber, section });
     setTestBankType(bankType);
     testStartTimeRef.current = Date.now(); // 테스트 시작 시간 기록
+
+    // 복습은 TpoReview 전용 화면으로 연다 (시험 흐름으로 들어가지 않음)
+    setTpoReviewSection(mode === 'review' ? (section as ReviewSection) : null);
+    if (mode === 'review') return;
 
     // 모바일: 문제 풀기 진입 시 URL바·하단 툴바를 자동으로 접어 숨김 (상태바는 유지)
     if (isMobileViewport()) {
@@ -7781,27 +7833,27 @@ function AppContent() {
 
       {!showLoginForm && activeTab === 'Test' && (
         <Suspense fallback={<div className="min-h-screen bg-white flex items-center justify-center text-gray-400">Loading Test...</div>}>
-        <TestPage
-          isMobile={isMobile}
-          isLoading={isLoadingData && testTests.length === 0}
-          activeTestSetRange={activeTestSetRange}
-          setActiveTestSetRange={setActiveTestSetRange}
-          testTests={testTests}
-          isContentLocked={isContentLocked}
-          setActiveTab={setActiveTab}
-          setCurrentTest={setCurrentTest}
-          setTestBankType={setTestBankType}
-          setShowListeningIntro={(v: any) => { if (v) { clearReviewContext(); setIsReviewMode(false); setActiveListeningM1Screen('intro'); } }}
-          setShowReadingIntro={(v: boolean) => { if (v) { clearReviewContext(); setIsReviewMode(false); } setShowReadingIntro(v); }}
-          setShowToeicTest={setShowToeicTest}
-          onStartTest={(number: number, section: string) => launchSection(number, section, 'test', 'start')}
-          onReviewTest={(number, section) => launchSection(number, section, 'test', 'review')}
-          TestCard={TestCard}
-          advertisements={advertisements}
-          testResults={testResults}
-        />
+        <BankPage access={bankAccess} accessReason={activationReason} onUnlock={unlockBank} isAdmin={isPasswordCorrect} onAdmin={() => { stayAfterPasswordRef.current = true; setShowPasswordModal(true); }} />
         </Suspense>
       )}
+
+      {/* 실전 문제 복습 (TPO · Test) — TpoReview 전용 화면 */}
+      {tpoReviewSection && (() => {
+        const test = getCurrentTestData();
+        if (!test) return null;
+        return (
+          <Suspense fallback={<div className="fixed inset-0 z-[60] bg-white flex items-center justify-center text-gray-400">Loading...</div>}>
+            <TpoReview
+              key={`${testBankType}-${test.testNumber}`}
+              test={test}
+              title={`${test.testType || (testBankType === 'tpo' ? 'TPO' : 'Test')} ${test.displayNumber ?? test.testNumber}`}
+              bank={testBankType as 'tpo' | 'test' | 'training'}
+              initialSection={tpoReviewSection}
+              onExit={() => { setTpoReviewSection(null); handleTabChange(testBankType === 'tpo' ? 'TPO' : 'Test'); }}
+            />
+          </Suspense>
+        );
+      })()}
 
       {activeTab === 'Training' && (
         <Suspense fallback={<div className="p-6 text-center text-gray-500">Loading training...</div>}>
@@ -7939,6 +7991,8 @@ function AppContent() {
               setShowLoginForm(true);
               setLoginFormKey(prev => prev + 1);
             }}
+            onAdmin={() => { stayAfterPasswordRef.current = true; setShowPasswordModal(true); }}
+            pdf={{ tests: tpoTests, loading: isLoadingData, requestAccess: requestPdfAccess }}
           />
         </Suspense>
       )}
