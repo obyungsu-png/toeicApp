@@ -1,11 +1,10 @@
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import type { TPOQuestion, TPOSection, TPOTest } from '../components/ContentManagement';
-import { buildEmailWritingQuestion, buildAcademicDiscussionProps } from '../components/WritingSectionWrapper';
 
 type PdfMode = 'standard' | 'annotated';
 
-const SECTION_ORDER: Array<TPOSection['sectionType']> = ['Reading', 'Listening', 'Speaking', 'Writing'];
+const SECTION_ORDER: Array<TPOSection['sectionType']> = ['Reading', 'Listening'];
 
 interface PdfLine {
   text: string;
@@ -39,26 +38,6 @@ function renderFillBlanks(text: string) {
 function countFillBlanks(text?: string) {
   if (!text) return 0;
   return [...text.matchAll(/\[[^\]:]+(?::(\d+))?\]/g)].length;
-}
-
-// Build a Sentence Word Bank 셔플 — PDF에서 정답 순서 노출 방지.
-// 문자열 해시를 시드로 사용 → 같은 문제는 항상 같은 순서로 셔플됨 (재생성 시에도 일관).
-function seededShuffleWords(words: string[]): string[] {
-  const arr = [...words];
-  let seed = 5381;
-  const key = words.join('|');
-  for (let i = 0; i < key.length; i++) {
-    seed = ((seed << 5) + seed + key.charCodeAt(i)) >>> 0;
-  }
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 0xffffffff;
-  };
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
 }
 
 // ── Passage parsers ─────────────────────────────────────────────────────────
@@ -206,154 +185,11 @@ function listeningLines(question: TPOQuestion, mode: PdfMode, skipPassage: boole
   return lines;
 }
 
-function speakingLines(question: TPOQuestion, mode: PdfMode, _skipPassage: boolean = false): PdfLine[] {
-  const lines: PdfLine[] = [];
-  lines.push({ text: `Q${question.questionNumber}  [${question.questionType}]`, heading: true });
-
-  if (question.questionText) lines.push({ text: question.questionText });
-
-  if (question.passageText) {
-    const tpl = formatTemplatePassage(question.passageText);
-    if (tpl) {
-      lines.push({ text: 'Passage:', bold: true });
-      tpl.forEach(t => lines.push({ text: t }));
-    } else {
-      lines.push({ text: 'Passage:', bold: true });
-      lines.push({ text: cleanFillBlanks(question.passageText) });
-    }
-  }
-
-  if (question.passageTitle) lines.push({ text: question.passageTitle, bold: true });
-
-  if (question.words?.length) lines.push({ text: `Words: ${question.words.join(' / ')}` });
-
-  if (question.options?.length) {
-    question.options.forEach((opt, i) =>
-      lines.push({ text: `${String.fromCharCode(65 + i)}. ${opt.replace(/^[A-D]\.\s*/, '')}`, indent: true }));
-  }
-
-  if (question.audioUrl) lines.push({ text: 'Audio (click to listen)', link: question.audioUrl });
-  if (question.videoUrl) lines.push({ text: 'Video (click to watch)', link: question.videoUrl });
-  if (question.imageUrl && /^https?:\/\//i.test(question.imageUrl)) {
-    lines.push({ text: 'Image (click to view)', link: question.imageUrl });
-  }
-
-  if (mode === 'annotated') {
-    if (question.correctAnswer) lines.push({ text: `Sample Answer: ${stringifyAnswer(question.correctAnswer)}` });
-    if (question.explanation) lines.push({ text: `Notes: ${question.explanation}` });
-    if (question.translationNote) lines.push({ text: `Translation: ${question.translationNote}` });
-    if (question.vocabularyNote) lines.push({ text: `Vocabulary: ${question.vocabularyNote}` });
-  }
-  return lines;
-}
-
-function writingLines(question: TPOQuestion, mode: PdfMode, _skipPassage: boolean = false): PdfLine[] {
-  const q = question as TPOQuestion & Record<string, string | string[] | undefined>;
-  const lines: PdfLine[] = [];
-  lines.push({ text: `Q${question.questionNumber}  [${question.questionType}]`, heading: true });
-
-  // ── Write an Email ──────────────────────────────────────────────────────
-  // 실제 화면(WritingEmailQ1)과 동일한 순서로 표시:
-  //   scenario 문단 → instruction(bold) → bullets → "Write as much as..." → To/Subject.
-  // Email 데이터는 CMS 필드 외에 passageText/context/questionText에 흩어져 있을 수 있으므로
-  // WritingSectionWrapper의 파서를 그대로 사용해 화면과 정확히 같은 문구를 얻는다.
-  if (question.questionType === 'Write an Email') {
-    const email = buildEmailWritingQuestion(question) ?? {
-      emailScenario: '', emailInstruction: '', emailBullets: [],
-      emailTo: '', emailSubject: '',
-    };
-    if (email.emailScenario)    lines.push({ text: email.emailScenario });
-    if (email.emailInstruction) lines.push({ text: email.emailInstruction, bold: true });
-    if (email.emailBullets && email.emailBullets.length) {
-      email.emailBullets.filter(b => b && b.trim()).forEach(b => lines.push({ text: `• ${b}`, indent: true }));
-    }
-    // 화면에 하드코딩된 안내 문구 — PDF에도 동일하게 노출
-    lines.push({ text: 'Write as much as you can and in complete sentences.' });
-    if (email.emailTo)      lines.push({ text: `To: ${email.emailTo}`, bold: true });
-    if (email.emailSubject) lines.push({ text: `Subject: ${email.emailSubject}`, bold: true });
-    const hasAny = !!(email.emailScenario || email.emailInstruction
-      || (email.emailBullets && email.emailBullets.some(b => b && b.trim()))
-      || email.emailTo || email.emailSubject || question.questionText);
-    if (!hasAny) lines.push({ text: '(No prompt provided for this question.)' });
-
-  // ── Academic Discussion ─────────────────────────────────────────────────
-  // 실제 화면(WritingAcademicDiscussionQ2)과 동일한 순서로 표시:
-  //   Instructions 헤더 + promptTitle → 하드코딩된 2개 bullet → 100 words 안내
-  //   → (있으면) promptInstructions 큰 제목 → 교수 이름 + 메시지 → 학생1 → 학생2.
-  } else if (question.questionType === 'Academic Discussion') {
-    const ad = buildAcademicDiscussionProps(question);
-    // 명시적 필드가 있으면 우선 사용 (파서보다 우선)
-    const professorName    = (q.professorName as string)    || ad.professorName;
-    const professorMessage = (q.professorMessage as string) || ad.professorMessage;
-    const student1Name     = (q.student1Name as string)     || ad.student1Name;
-    const student1Message  = (q.student1Message as string)  || ad.student1Message;
-    const student2Name     = (q.student2Name as string)     || ad.student2Name;
-    const student2Message  = (q.student2Message as string)  || ad.student2Message;
-    const promptTitle       = ad.promptTitle       || question.questionText || '';
-    const promptInstructions = ad.promptInstructions || '';
-
-    if (promptTitle) lines.push({ text: `Instructions: ${promptTitle}`, bold: true });
-    lines.push({ text: '• express and support your personal opinion', indent: true });
-    lines.push({ text: '• make a contribution to the discussion', indent: true });
-    lines.push({ text: 'An effective response will contain at least 100 words.' });
-    if (promptInstructions) lines.push({ text: promptInstructions, bold: true });
-    if (professorName)    lines.push({ text: `Professor: ${professorName}`, bold: true });
-    if (professorMessage) lines.push({ text: professorMessage, indent: true });
-    if (student1Name)     lines.push({ text: `${student1Name}:`, bold: true });
-    if (student1Message)  lines.push({ text: student1Message, indent: true });
-    if (student2Name)     lines.push({ text: `${student2Name}:`, bold: true });
-    if (student2Message)  lines.push({ text: student2Message, indent: true });
-
-  // ── Build a Sentence / other ────────────────────────────────────────────
-  } else {
-    if (q.context) lines.push({ text: `Context: ${q.context}` });
-    if (question.questionText) lines.push({ text: question.questionText });
-    if (question.passageText) {
-      const tpl = formatTemplatePassage(question.passageText);
-      if (tpl) tpl.forEach(t => lines.push({ text: t }));
-      else lines.push({ text: cleanFillBlanks(question.passageText) });
-    }
-    if (question.words?.length) {
-      const isBuildSentence = (question.questionType || '').toLowerCase().includes('build a sentence');
-      const displayWords = mode === 'standard' && isBuildSentence
-        ? seededShuffleWords(question.words)
-        : question.words;
-      lines.push({ text: `Word Bank: ${displayWords.join(' / ')}` });
-      if (isBuildSentence && q.sentenceEnding) {
-        lines.push({ text: `Ending: ${q.sentenceEnding}` });
-      }
-    }
-    if (question.options?.length) {
-      question.options.forEach((opt, i) =>
-        lines.push({ text: `${String.fromCharCode(65 + i)}. ${opt.replace(/^[A-D]\.\s*/, '')}`, indent: true }));
-    }
-  }
-
-  if (mode === 'annotated') {
-    if ((question as any).modelAnswer && String((question as any).modelAnswer).trim()) {
-      lines.push({ text: 'Model Answer:', bold: true });
-      String((question as any).modelAnswer)
-        .split(/\r?\n/)
-        .forEach(para => {
-          const t = para.trim();
-          if (t) lines.push({ text: t, indent: true });
-        });
-    }
-    if (question.correctAnswer) lines.push({ text: `Sample Answer: ${stringifyAnswer(question.correctAnswer)}` });
-    if (question.explanation)   lines.push({ text: `Notes: ${question.explanation}` });
-    if (question.translationNote) lines.push({ text: `Translation: ${question.translationNote}` });
-    if (question.vocabularyNote)  lines.push({ text: `Vocabulary: ${question.vocabularyNote}` });
-  }
-  return lines;
-}
-
 function questionLines(question: TPOQuestion, section: TPOSection, mode: PdfMode, skipPassage: boolean = false): PdfLine[] {
   switch (section.sectionType) {
     case 'Reading':  return readingLines(question, mode, skipPassage);
     case 'Listening': return listeningLines(question, mode, skipPassage);
-    case 'Speaking': return speakingLines(question, mode, skipPassage);
-    case 'Writing':  return writingLines(question, mode, skipPassage);
-    default:         return speakingLines(question, mode, skipPassage);
+    default:         return listeningLines(question, mode, skipPassage);
   }
 }
 

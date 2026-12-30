@@ -6,26 +6,8 @@ import { ListeningTestEngine } from './ListeningTestEngine';
 import { ReviewAssistantPanel, type ReviewSection, type ReviewVariant, type ReviewDifficulty } from './ReviewAssistantPanel';
 import { ToeicAiWidget } from './ToeicAiWidget';
 import { isCompleteWordsType, getCompleteWordsBlankCount } from '../utils/readingQuestionUtils';
-// Writing — 실전 TPO와 동일한 화면 컴포넌트 재사용
-import { WritingBuildSentenceIntro } from './WritingBuildSentenceIntro';
-import { WritingBuildSentenceQ1 } from './WritingBuildSentenceQ1';
-import { WritingEmailIntro } from './WritingEmailIntro';
-import { WritingEmailQ1 } from './WritingEmailQ1';
-import { WritingAcademicDiscussionIntro } from './WritingAcademicDiscussionIntro';
-import { WritingAcademicDiscussionQ2 } from './WritingAcademicDiscussionQ2';
-import { WritingEnd } from './WritingEnd';
-import { buildEmailWritingQuestion, buildAcademicDiscussionProps } from './WritingSectionWrapper';
-// Speaking — 실전 TPO와 동일한 화면 컴포넌트 재사용
-import { SpeakingListenRepeatIntro } from './SpeakingListenRepeatIntro';
-import { SpeakingQ1 } from './SpeakingQ1';
-import { SpeakingQ1Record } from './SpeakingQ1Record';
-import { SpeakingTakeInterviewIntro } from './SpeakingTakeInterviewIntro';
-import { SpeakingInterviewIntro } from './SpeakingInterviewIntro';
-import { SpeakingQ8Prep } from './SpeakingQ8Prep';
-import { SpeakingQ8Record } from './SpeakingQ8Record';
-import { useVolumeControl, VolumeControl } from './VolumeControl';
 
-type TrainingSubject = 'Reading' | 'Listening' | 'Writing' | 'Speaking' | 'Vocabulary';
+type TrainingSubject = 'Reading' | 'Listening' | 'Vocabulary';
 type TrainingDifficulty = '쉬움' | '보통' | '어려움';
 type TrainingStep = 'intro' | 'test' | 'result';
 type TrainingRunMode = 'start' | 'review';
@@ -57,8 +39,6 @@ interface TrainingInterfaceProps {
 const SUBJECT_THEME: Record<TrainingSubject, { bg: string; card: string; accent: string; soft: string; border: string }> = {
   Reading: { bg: 'from-[#eef9f8] via-[#e6f6f4] to-[#d8efec]', card: '#1d6f73', accent: '#164e52', soft: '#eef8f7', border: '#b9dedd' },
   Listening: { bg: 'from-[#eef4ff] via-[#e4eeff] to-[#d7e6ff]', card: '#2563eb', accent: '#1d4ed8', soft: '#eef4ff', border: '#c7d8ff' },
-  Writing: { bg: 'from-[#fff7ed] via-[#fff1df] to-[#ffe4bf]', card: '#d97706', accent: '#b45309', soft: '#fff6e7', border: '#f5d7aa' },
-  Speaking: { bg: 'from-[#f8f3ff] via-[#f2ecff] to-[#e4d8ff]', card: '#7c3aed', accent: '#6d28d9', soft: '#f4efff', border: '#d9c9ff' },
   Vocabulary: { bg: 'from-[#f6fbef] via-[#eef9e5] to-[#e3f4d1]', card: '#4d7c0f', accent: '#3f6212', soft: '#f4fbe8', border: '#d5ebb3' },
 };
 
@@ -108,19 +88,6 @@ const sortByNumber = (a: any, b: any) => {
   const nb = typeof b.questionNumber === 'number' ? b.questionNumber : parseInt(String(b.questionNumber)) || 0;
   return na - nb;
 };
-
-function getWritingQuestionKind(q: TPOQuestion): 'bs' | 'email' | 'ad' {
-  const t = (q.questionType || '').toLowerCase();
-  if (t.includes('discussion')) return 'ad';
-  if (t.includes('email')) return 'email';
-  return 'bs';
-}
-
-function getSpeakingQuestionKind(q: TPOQuestion): 'repeat' | 'interview' {
-  const t = (q.questionType || '').toLowerCase();
-  if (t.includes('interview') || t.includes('integrated')) return 'interview';
-  return 'repeat';
-}
 
 // ─── 결과 채점 (실전 엔진이 window 전역에 기록한 답안 수집) ────────────────────
 
@@ -208,292 +175,6 @@ function countAnsweredQuestions(questions: TPOQuestion[]): Record<number, string
     }
   });
   return answers;
-}
-
-// ─── Writing 훈련 플로우 — 실전 WritingSectionWrapper 화면을 그대로 재사용 ──────
-
-interface TrainingWritingFlowProps {
-  questions: TPOQuestion[];
-  isReviewMode: boolean;
-  onComplete: () => void;
-  onHome: () => void;
-  onCurrentChange: (question: TPOQuestion | null, kind: 'bs' | 'email' | 'ad' | null) => void;
-}
-
-function TrainingWritingFlow({ questions, isReviewMode, onComplete, onHome, onCurrentChange }: TrainingWritingFlowProps) {
-  const sorted = useMemo(() => [...questions].sort(sortByNumber), [questions]);
-
-  type WSegment =
-    | { kind: 'intro'; wtype: 'bs' | 'email' | 'ad' }
-    | { kind: 'question'; question: TPOQuestion; wtype: 'bs' | 'email' | 'ad' }
-    | { kind: 'end' };
-
-  const segments = useMemo<WSegment[]>(() => {
-    const segs: WSegment[] = [];
-    const seen = new Set<string>();
-    sorted.forEach((q) => {
-      const wtype = getWritingQuestionKind(q);
-      if (!seen.has(wtype)) {
-        seen.add(wtype);
-        segs.push({ kind: 'intro', wtype });
-      }
-      segs.push({ kind: 'question', question: q, wtype });
-    });
-    segs.push({ kind: 'end' });
-    return segs;
-  }, [sorted]);
-
-  const [index, setIndex] = useState(0);
-  const current = segments[index];
-
-  useEffect(() => {
-    if (current.kind === 'question') onCurrentChange(current.question, current.wtype);
-    else onCurrentChange(null, null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
-
-  const goNext = () => {
-    if (index + 1 < segments.length) setIndex(index + 1);
-    else onComplete();
-  };
-  const goBack = () => {
-    if (index > 0) setIndex(index - 1);
-    else onHome();
-  };
-
-  if (current.kind === 'intro') {
-    if (current.wtype === 'bs') return <WritingBuildSentenceIntro onBack={goBack} onNext={goNext} onHome={onHome} />;
-    if (current.wtype === 'email') return <WritingEmailIntro onNext={goNext} onHome={onHome} />;
-    return <WritingAcademicDiscussionIntro onBegin={goNext} onHome={onHome} />;
-  }
-
-  if (current.kind === 'question') {
-    const q = current.question;
-    if (current.wtype === 'bs') {
-      return (
-        <WritingBuildSentenceQ1
-          key={q.id || String(q.questionNumber)}
-          onBack={goBack}
-          onNext={goNext}
-          onHome={onHome}
-          avatar1ImageUrl={(q as any).avatar1ImageUrl}
-          avatar2ImageUrl={(q as any).avatar2ImageUrl}
-          questionText={q.questionText}
-          words={q.words}
-          sentenceEnding={(q as any).sentenceEnding}
-          context={(q as any).context}
-        />
-      );
-    }
-    if (current.wtype === 'email') {
-      return (
-        <WritingEmailQ1
-          key={q.id || String(q.questionNumber)}
-          onBack={goBack}
-          onNext={goNext}
-          onHome={onHome}
-          writingQuestion={buildEmailWritingQuestion(q)}
-          isReviewMode={isReviewMode}
-        />
-      );
-    }
-    const adProps = buildAcademicDiscussionProps(q);
-    return (
-      <WritingAcademicDiscussionQ2
-        key={q.id || String(q.questionNumber)}
-        onBack={goBack}
-        onNext={goNext}
-        onHome={onHome}
-        professorImageUrl={(q as any).avatar1ImageUrl}
-        professorName={adProps.professorName}
-        professorMessage={adProps.professorMessage}
-        student1ImageUrl={(q as any).avatar2ImageUrl}
-        student1Name={adProps.student1Name}
-        student1Message={adProps.student1Message}
-        student2ImageUrl={(q as any).avatar2ImageUrl}
-        student2Name={adProps.student2Name}
-        student2Message={adProps.student2Message}
-        promptTitle={adProps.promptTitle}
-        promptInstructions={adProps.promptInstructions}
-        isReviewMode={isReviewMode}
-      />
-    );
-  }
-
-  return <WritingEnd onNext={onComplete} onHome={onHome} />;
-}
-
-// ─── Speaking 훈련 플로우 — 실전 SpeakingSectionWrapper 화면을 그대로 재사용 ────
-
-interface TrainingSpeakingFlowProps {
-  questions: TPOQuestion[];
-  isReviewMode: boolean;
-  onComplete: () => void;
-  onHome: () => void;
-  onCurrentChange: (question: TPOQuestion | null, kind: 'repeat' | 'interview' | null) => void;
-}
-
-function TrainingSpeakingFlow({ questions, isReviewMode, onComplete, onHome, onCurrentChange }: TrainingSpeakingFlowProps) {
-  const sorted = useMemo(() => [...questions].sort(sortByNumber), [questions]);
-  const { isOpen: isVolumeOpen, buttonRef: volumeButtonRef, toggleVolume, closeVolume } = useVolumeControl();
-  const volumeProps = { onVolumeClick: toggleVolume, isVolumeOpen, volumeButtonRef };
-
-  type SSegment =
-    | { kind: 'repeat-intro' }
-    | { kind: 'repeat-listen'; question: TPOQuestion }
-    | { kind: 'repeat-record'; question: TPOQuestion }
-    | { kind: 'interview-intro' }
-    | { kind: 'interview-scenario'; question: TPOQuestion }
-    | { kind: 'interview-prep'; question: TPOQuestion }
-    | { kind: 'interview-record'; question: TPOQuestion };
-
-  const segments = useMemo<SSegment[]>(() => {
-    const segs: SSegment[] = [];
-    const firstKind = sorted.length > 0 ? getSpeakingQuestionKind(sorted[0]) : null;
-    let repeatIntroDone = false;
-    let interviewIntroDone = false;
-    sorted.forEach((q) => {
-      const skind = getSpeakingQuestionKind(q);
-      if (skind === 'repeat') {
-        if (!repeatIntroDone) {
-          repeatIntroDone = true;
-          segs.push({ kind: 'repeat-intro' });
-        }
-        segs.push({ kind: 'repeat-listen', question: q });
-        segs.push({ kind: 'repeat-record', question: q });
-      } else {
-        if (!interviewIntroDone) {
-          interviewIntroDone = true;
-          segs.push({ kind: 'interview-intro' });
-          segs.push({ kind: 'interview-scenario', question: q });
-        }
-        segs.push({ kind: 'interview-prep', question: q });
-        segs.push({ kind: 'interview-record', question: q });
-      }
-    });
-    void firstKind;
-    return segs;
-  }, [sorted]);
-
-  const [index, setIndex] = useState(0);
-  const current = segments[index];
-
-  useEffect(() => {
-    if (current.kind === 'repeat-listen' || current.kind === 'repeat-record') {
-      onCurrentChange(current.question, 'repeat');
-    } else if (current.kind === 'interview-prep' || current.kind === 'interview-record' || current.kind === 'interview-scenario') {
-      onCurrentChange(current.question, 'interview');
-    } else {
-      onCurrentChange(null, null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
-
-  const goNext = () => {
-    if (index + 1 < segments.length) setIndex(index + 1);
-    else onComplete();
-  };
-  const goBack = () => {
-    if (index > 0) setIndex(index - 1);
-    else onHome();
-  };
-
-  const renderSegment = () => {
-    switch (current.kind) {
-      case 'repeat-intro':
-        return <SpeakingListenRepeatIntro onNext={goNext} onLogoClick={onHome} isReviewMode={isReviewMode} {...(volumeProps as any)} />;
-      case 'repeat-listen': {
-        const q = current.question as any;
-        return (
-          <SpeakingQ1
-            key={`listen-${q.id || q.questionNumber}`}
-            onNext={goNext}
-            onHome={onHome}
-            isReviewMode={isReviewMode}
-            imageUrl={q.introImageUrl || q.imageUrl}
-            introAudioUrl={q.introAudioUrl}
-            questionText={q.questionText}
-          />
-        );
-      }
-      case 'repeat-record': {
-        const q = current.question as any;
-        return (
-          <SpeakingQ1Record
-            key={`record-${q.id || q.questionNumber}`}
-            onNext={goNext}
-            onHome={onHome}
-            isReviewMode={isReviewMode}
-            imageUrl={q.imageUrl}
-            audioUrl={q.audioUrl}
-            questionText={q.questionText}
-            responseDelay={q.responseDelay}
-            stopDuration={q.stopDuration}
-            {...({ duration: q.duration } as any)}
-          />
-        );
-      }
-      case 'interview-intro':
-        return <SpeakingTakeInterviewIntro onNext={goNext} onHome={onHome} isReviewMode={isReviewMode} />;
-      case 'interview-scenario': {
-        const q = current.question as any;
-        return (
-          <SpeakingInterviewIntro
-            key={`scenario-${q.id || q.questionNumber}`}
-            onNext={goNext}
-            onHome={onHome}
-            isReviewMode={isReviewMode}
-            imageUrl={q.introImageUrl || q.imageUrl}
-            introAudioUrl={q.introAudioUrl}
-            questionText={q.questionText}
-          />
-        );
-      }
-      case 'interview-prep': {
-        const q = current.question as any;
-        return (
-          <SpeakingQ8Prep
-            key={`prep-${q.id || q.questionNumber}`}
-            onNext={goNext}
-            onHome={onHome}
-            isReviewMode={isReviewMode}
-            {...(volumeProps as any)}
-            imageUrl={q.imageUrl}
-            audioUrl={q.audioUrl}
-            videoUrl={q.videoUrl}
-            questionText={q.questionText}
-            audioPlayDuration={q.audioPlayDuration}
-          />
-        );
-      }
-      case 'interview-record': {
-        const q = current.question as any;
-        return (
-          <SpeakingQ8Record
-            key={`record-${q.id || q.questionNumber}`}
-            onNext={goNext}
-            onHome={onHome}
-            isReviewMode={isReviewMode}
-            {...(volumeProps as any)}
-            imageUrl={q.imageUrl}
-            questionText={q.questionText}
-            responseDelay={q.responseDelay}
-            stopDuration={q.stopDuration}
-            {...({ duration: q.duration } as any)}
-          />
-        );
-      }
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <>
-      {renderSegment()}
-      <VolumeControl isOpen={isVolumeOpen} onClose={closeVolume} buttonRef={volumeButtonRef as any} />
-    </>
-  );
 }
 
 // ─── Vocabulary 훈련 플로우 (TPO 실전 엔진 없음 — 심플 카드 UI 유지) ────────────
@@ -616,7 +297,6 @@ export function TrainingInterface({
   const [mode, setMode] = useState<TrainingRunMode>('start');
   const [isAiTutorOpen, setIsAiTutorOpen] = useState(false);
   const [reviewQuestion, setReviewQuestion] = useState<TPOQuestion | null>(null);
-  const [reviewKind, setReviewKind] = useState<string | null>(null);
   const [result, setResult] = useState<TrainingScoreResult | null>(null);
   const startTimeRef = useRef(Date.now());
 
@@ -662,7 +342,6 @@ export function TrainingInterface({
       q = academic[idx] || null;
     }
     setReviewQuestion(q);
-    setReviewKind(q ? (isCompleteWordsType(q.questionType) ? 'cw' : isDailyLifeType((q.questionType || '').toLowerCase()) ? 'daily' : 'academic') : null);
   };
 
   const handleListeningSegmentChange = (legacyKey: string) => {
@@ -670,21 +349,9 @@ export function TrainingInterface({
     if (match) {
       const idx = parseInt(match[1], 10) - 1;
       setReviewQuestion(listeningSorted[idx] || null);
-      setReviewKind('listening');
     } else {
       setReviewQuestion(null);
-      setReviewKind(null);
     }
-  };
-
-  const handleWritingCurrentChange = (q: TPOQuestion | null, kind: 'bs' | 'email' | 'ad' | null) => {
-    setReviewQuestion(q);
-    setReviewKind(kind);
-  };
-
-  const handleSpeakingCurrentChange = (q: TPOQuestion | null, kind: 'repeat' | 'interview' | null) => {
-    setReviewQuestion(q);
-    setReviewKind(kind);
   };
 
   // 훈련 종료 — 채점 후 결과 화면
@@ -736,7 +403,6 @@ export function TrainingInterface({
     }
     setResult(null);
     setReviewQuestion(null);
-    setReviewKind(null);
     startTimeRef.current = Date.now();
     setStep('intro');
   };
@@ -747,8 +413,6 @@ export function TrainingInterface({
     let variant: ReviewVariant = 'reading';
     if (subject === 'Reading') variant = 'reading';
     else if (subject === 'Listening') variant = 'listening';
-    else if (subject === 'Writing') variant = reviewKind === 'bs' ? 'writing-basic' : 'writing-guided';
-    else if (subject === 'Speaking') variant = reviewKind === 'interview' ? 'speaking-interview' : 'speaking-repeat';
 
     return {
       section: subject as ReviewSection,
@@ -1010,26 +674,6 @@ export function TrainingInterface({
           onModuleEnd={handleTestComplete}
           onExitBack={handleExit}
           onHome={handleExit}
-        />
-      )}
-
-      {subject === 'Writing' && (
-        <TrainingWritingFlow
-          questions={questions}
-          isReviewMode={isReview}
-          onComplete={handleTestComplete}
-          onHome={handleExit}
-          onCurrentChange={handleWritingCurrentChange}
-        />
-      )}
-
-      {subject === 'Speaking' && (
-        <TrainingSpeakingFlow
-          questions={questions}
-          isReviewMode={isReview}
-          onComplete={handleTestComplete}
-          onHome={handleExit}
-          onCurrentChange={handleSpeakingCurrentChange}
         />
       )}
 

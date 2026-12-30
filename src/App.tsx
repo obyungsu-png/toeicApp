@@ -33,7 +33,6 @@ import type { M2Screen } from './components/ListeningM2Wrapper';
 const importListeningM1 = () => import('./components/ListeningM1Screens');
 const importListeningM2 = () => import('./components/ListeningM2Wrapper');
 const importEndListening = () => import('./components/EndListeningScreen');
-const importFinalResult = () => import('./components/FinalResultScreen');
 const importReadingSection = () => import('./components/ReadingSectionScreen');
 const importToeicTest = () => import('./components/ToeicTestScreen');
 
@@ -41,7 +40,7 @@ const importToeicTest = () => import('./components/ToeicTestScreen');
 function preloadTestFlowChunks() {
   importListeningM1(); importListeningM2();
   importEndListening();
-  importFinalResult(); importReadingSection(); importToeicTest();
+  importReadingSection(); importToeicTest();
 }
 
 const ListeningM1Wrapper = lazy(() => importListeningM1().then(m => ({ default: m.ListeningM1Wrapper })));
@@ -50,8 +49,24 @@ import { MobileQuestionNav } from './components/MobileQuestionNav';
 import EndModule1Screen from './components/EndModule1Screen';
 import EndModule2Screen from './components/EndModule2Screen';
 const EndListeningScreen = lazy(() => importEndListening());
-import type { SectionScores } from './components/EndSpeakingScreen';
-const FinalResultScreen = lazy(() => importFinalResult());
+interface SectionScores {
+  reading: {
+    correct: number;
+    total: number;
+    module1Correct?: number;
+    module1Total?: number;
+    module2Correct?: number;
+    module2Total?: number;
+  } | null;
+  listening: {
+    correct: number;
+    total: number;
+    module1Correct?: number;
+    module1Total?: number;
+    module2Correct?: number;
+    module2Total?: number;
+  } | null;
+}
 import ReadingIntroScreen from './components/ReadingIntroScreen';
 import Module1IntroScreen from './components/Module1IntroScreen';
 import Module1DetailsScreen from './components/Module1DetailsScreen';
@@ -539,12 +554,9 @@ function AppContent() {
 
   // Section Score States (for end-of-section result screens)
   const [showEndListening, setShowEndListening] = useState(false);
-  const [showFinalResult, setShowFinalResult] = useState(false);
   const [sectionScores, setSectionScores] = useState<SectionScores>({
     reading: null,
     listening: null,
-    writing: null,
-    speaking: null,
   });
 
   // LMS Content State
@@ -7389,19 +7401,6 @@ function AppContent() {
             }
           }}
         />
-      )}
-
-      {/* Final Result Screen (TOEIC 0-120) */}
-      {showFinalResult && (
-        <Suspense fallback={<div className="fixed inset-0 bg-white flex items-center justify-center text-gray-400">Loading...</div>}>
-        <FinalResultScreen
-          setShowFinalResult={setShowFinalResult}
-          testBankType={testBankType}
-          handleTabChange={handleTabChange}
-          setActiveTab={setActiveTab}
-          sectionScores={sectionScores}
-        />
-        </Suspense>
       )}
 
       {activeReviewPanel && !reviewTrainingRequest && (

@@ -1,12 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 // motion removed - using CSS animations
-import { ChevronLeft, Play, Pause, Star, StarOff, Check, X, Volume2, ChevronDown, ChevronUp, Mic, Moon, Sun, Sparkles, Trash2, Square } from 'lucide-react';
+import { ChevronLeft, Star, StarOff, Check, X, Moon, Sun } from 'lucide-react';
 import { TestResult } from './HistorySection';
-import { ImageWithFallback } from './figma/ImageWithFallback';
-import { loadRecordings, uploadRecording, deleteRecording } from '../utils/uploadRecording';
-import { useAudioRecorder } from './useAudioRecorder';
 import { ToeicAiWidget } from './ToeicAiWidget';
-import { WritingReviewAiTutor } from './WritingReviewAiTutor';
 import { UniversalAudioPlayer } from './UniversalAudioPlayer';
 import { getQuestionRangeLabel, buildGlobalSlots, getModuleSlots } from '../utils/readingQuestionUtils';
 import { ReadingReviewToolbar, ReadingReviewActions } from './ReadingReviewToolbar';
@@ -16,7 +12,6 @@ import { buildQuestionKey } from '../utils/questionKey';
 import { listVideosByPrefix } from '../utils/questionVideos';
 import { WordPopup } from './WordPopup';
 import { saveHighlight, loadHighlights, deleteAllHighlights, Highlight } from '../utils/readingHighlights';
-import { fetchBuildSentenceExplanation, readCachedExplanation } from '../utils/buildSentenceExplain';
 
 /**
  * Reading review — Range API로 하이라이트/밑줄을 DOM에 적용 — 선택한 색상 반영
@@ -118,27 +113,14 @@ function restoreHighlights(passageEl: HTMLElement, highlights: Highlight[], pass
   });
 }
 
-type SectionTab = 'Reading' | 'Listening' | 'Writing' | 'Speaking';
-
-/** Audio element that reloads src explicitly when it changes — for My Recording playback */
-function AudioPlayer({ src, qNum }: { src: string; qNum: number }) {
-  const audioRef = useRef<HTMLAudioElement>(null);
-  useEffect(() => {
-    if (audioRef.current && src) {
-      audioRef.current.pause();
-      audioRef.current.src = src;
-      audioRef.current.load();
-    }
-  }, [src, qNum]);
-  return <audio ref={audioRef} key={`audio-${qNum}`} controls className="w-full h-11" />;
-}
+type SectionTab = 'Reading' | 'Listening';
 
 interface QuestionReviewFullProps {
   result: TestResult;
   tpoTests?: any[];
   onBack: () => void;
   themeColor?: string;
-  initialSection?: 'Reading' | 'Listening' | 'Writing' | 'Speaking';
+  initialSection?: 'Reading' | 'Listening';
   initialIndex?: number;
   /** Reading/Listening 모듈 (모달에서 넘어온 모듈 유지용) */
   initialModule?: 1 | 2;
@@ -173,41 +155,11 @@ interface ReviewQuestion {
   isUnanswered?: boolean;
 }
 
-interface WritingBuildSentenceReviewQuestion {
-  id: string;
-  number: number;
-  prompt: string;
-  words: string[];
-  slotCount: number;
-  correctAnswer?: string;
-  sentenceEnding?: '.' | '?';
-  avatar1ImageUrl?: string;
-  avatar2ImageUrl?: string;
-}
-
 interface FillBlankReviewConfig {
   id: string;
   passageText?: string;
   blanks: { answer: string; maxLength: number }[];
   fallbackSegments?: string[];
-}
-
-// Speaking question data
-interface SpeakingQuestion {
-  id: string;
-  number: number;
-  taskGroup: 'Listen and Speak' | 'Take an Interview';
-  prompt: string;
-  modelLabel: string;
-  currentVoice: string;
-  voiceAvatar: string;
-  modelAudioDuration: number;
-  userAudioDuration: number;
-  showTextDefault: boolean;
-  materialImage?: string;
-  materialAudioDuration?: number;
-  audioUrl?: string;
-  transcript?: string;
 }
 
 export function QuestionReviewFull({
@@ -262,69 +214,6 @@ export function QuestionReviewFull({
   // Reading review — 하이라이트 저장/로드 (Supabase)
   const [highlights, setHighlights] = useState<Highlight[]>([]);
   const passageRef = useRef<HTMLDivElement | null>(null);
-  // Writing review — 드래그 하이라이트/밑줄/사전 적용 대상 컨테이너 (Reading passageRef와 별개)
-  const writingReviewRef = useRef<HTMLDivElement | null>(null);
-
-  // Writing Build a Sentence — AI 해설 상태 (질문 id별 캐시)
-  //   explanations[id] = "여기에 2줄 이내 한국어 해설"
-  //   loadingIds       = 지금 API 호출 중인 질문 id 집합
-  //   errorIds[id]     = 실패 사유 (있으면 재시도 버튼 노출)
-  const [bsExplanations, setBsExplanations] = useState<Record<string, string>>({});
-  const [bsLoadingIds, setBsLoadingIds] = useState<Set<string>>(new Set());
-  const [bsErrorIds, setBsErrorIds] = useState<Record<string, string>>({});
-
-  // Speaking-specific state
-  // Real recordings — load from DB (10-day retention) with sessionStorage fallback
-  const [speakingRecordings, setSpeakingRecordings] = useState<Record<string, string>>({});
-  const [speakingUserPlaying, setSpeakingUserPlaying] = useState(false);
-  const [speakingMaterialPlaying, setSpeakingMaterialPlaying] = useState(false);
-  const [modelProgress, setModelProgress] = useState(0);
-  const [userProgress, setUserProgress] = useState(0);
-  const [materialProgress, setMaterialProgress] = useState(0);
-  const [showModelText, setShowModelText] = useState(false);
-  const [showFullText, setShowFullText] = useState(false);
-  // 재녹음(새 녹음) — 기존 My Recording 과 별도 슬롯(qNum+100)에 저장.
-  // 녹음은 리뷰 화면에서 수동 시작/정지하며, 완료 시 uploadRecording 으로 업로드.
-  const retakeRecorder = useAudioRecorder();
-  const [retakingQNum, setRetakingQNum] = useState<number | null>(null);
-  const [retakeUploading, setRetakeUploading] = useState(false);
-  const retakeUploadedRef = useRef(false);
-  useEffect(() => {
-    if (retakeRecorder.audioBlob && retakingQNum !== null && !retakeUploadedRef.current) {
-      retakeUploadedRef.current = true;
-      setRetakeUploading(true);
-      const retakeKey = retakingQNum + 100;
-      uploadRecording(retakeRecorder.audioBlob, retakeKey)
-        .then((url) => {
-          if (url) setSpeakingRecordings(prev => ({ ...prev, [String(retakeKey)]: url }));
-        })
-        .catch(() => {})
-        .finally(() => setRetakeUploading(false));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [retakeRecorder.audioBlob, retakingQNum]);
-
-  // 녹음 삭제 (DB + Storage + 세션 캐시)
-  const handleDeleteRecording = async (qNum: number) => {
-    if (!window.confirm(`Q${qNum} 녹음을 삭제할까요?`)) return;
-    const testType = String(currentTPOTest?.testType ?? sessionStorage.getItem('current_test_type') ?? 'tpo');
-    const testNumber = Number(currentTPOTest?.testNumber ?? Number(sessionStorage.getItem('current_test_number') ?? 0));
-    await deleteRecording(testType, testNumber, qNum);
-    setSpeakingRecordings(prev => {
-      const next = { ...prev };
-      delete next[String(qNum)];
-      return next;
-    });
-  };
-  const modelInterval = useRef<number | null>(null);
-  const userInterval = useRef<number | null>(null);
-  const materialInterval = useRef<number | null>(null);
-
-  // Writing review — AI 튜터 패널 고정(pinned) 상태 추적
-  // pinned일 때 글 작성 영역(Your Response)에 right padding을 줘서 패널과 겹침 방지
-  const [aiTutorPinned, setAiTutorPinned] = useState(false);
-  // Writing review — AI 채점(WritingReviewAiTutor) 팝업 표시
-  const [showWritingAiGrader, setShowWritingAiGrader] = useState<'email' | 'discussion' | null>(null);
 
   // 영상 등록된 question_key 집합 (Q 네비게이션에 🎥 뱃지 표시용)
   // test + section 바뀔 때마다 한 번 fetch 로 해당 섹션 전체 영상 조회.
@@ -370,19 +259,6 @@ export function QuestionReviewFull({
     })();
     return () => { cancelled = true; };
   }, [tpoNumber, resultType, activeSection]);
-
-  // Load speaking recordings once currentTPOTest is available
-  useEffect(() => {
-    if (activeSection !== 'Speaking') return;
-    const testType   = currentTPOTest?.testType   ?? sessionStorage.getItem('current_test_type')   ?? 'tpo';
-    const testNumber = currentTPOTest?.testNumber  ?? Number(sessionStorage.getItem('current_test_number') ?? 0);
-    loadRecordings(String(testType), Number(testNumber))
-      .then(setSpeakingRecordings)
-      .catch(() => {
-        try { setSpeakingRecordings(JSON.parse(sessionStorage.getItem('speakingRecordings') || '{}')); }
-        catch {}
-      });
-  }, [activeSection, currentTPOTest]);
 
   // sectionType 정확 일치 우선 → 없으면 대소문자 무시 (CMS에 'reading'/'Reading' 혼재)
   const currentSection = currentTPOTest?.sections?.find((s: any) => s.sectionType === activeSection)
@@ -441,7 +317,6 @@ export function QuestionReviewFull({
 
   // Build questions from result data (for Reading/Listening)
   const questions: ReviewQuestion[] = (() => {
-    if (activeSection === 'Writing' || activeSection === 'Speaking') return [];
     const qs: ReviewQuestion[] = [];
     const wrongQs = result.wrongAnswers;
 
@@ -562,93 +437,22 @@ export function QuestionReviewFull({
     return qs.slice(0, totalQ);
   })();
 
-  const speakingQuestionsFromCms: SpeakingQuestion[] = activeSection === 'Speaking'
-    ? (currentSection?.questions || []).slice(0, 11).map((question: any, index: number) => {
-        const isInterview = index >= 7;
-        return {
-          id: question.id || `spk-${index + 1}`,
-          number: index + 1,
-          taskGroup: isInterview ? 'Take an Interview' : 'Listen and Speak',
-          prompt: question.questionText || question.text || (isInterview ? `Interview task ${index - 6}` : `Listen and Speak task ${index + 1}`),
-          modelLabel: 'Model Answer',
-          currentVoice: isInterview ? 'Interviewer' : 'Speaker',
-          voiceAvatar: question.introImageUrl || question.imageUrl || '',
-          modelAudioDuration: Number(question.duration) || (isInterview ? 45 : 8),
-          userAudioDuration: Number(question.duration) || (isInterview ? 45 : 8),
-          showTextDefault: !isInterview,
-          materialImage: question.imageUrl || question.introImageUrl,
-          materialAudioDuration: question.audioUrl ? 5 : undefined,
-          audioUrl: question.audioUrl,
-          transcript: question.passageText || question.scriptText || question.questionText || question.text,
-        };
-      })
-    : [];
-
-  const allSpeakingQuestions = activeSection === 'Speaking' ? speakingQuestionsFromCms : [];
-  const speakingQs = activeSection === 'Speaking'
-    ? (activeModule === 1 ? allSpeakingQuestions.slice(0, 7) : allSpeakingQuestions.slice(7, 11))
-    : [];
-  const speakingQuestionCount = speakingQs.length;
   const showReadingCompleteWordsReview = activeSection === 'Reading' && !!activeCwRange && !!readingCompleteWordsConfig;
 
   // Determine total questions based on section/module
-  const totalQuestions = activeSection === 'Writing'
-    ? activeModule === 1
-      ? 10
-      : 1
-    : activeSection === 'Speaking'
-    ? speakingQuestionCount
-    : questions.length;
+  const totalQuestions = questions.length;
 
   const currentQuestion = questions[currentQuestionIndex] || questions[0];
-  const correctCount = activeSection === 'Writing' || activeSection === 'Speaking'
-    ? result.correctAnswers
-    : questions.filter(q => q.isCorrect).length;
-  // 정답/오답/미답변/unscored 개수 — Reading/Listening에서만 의미 있음
-  const wrongCount = activeSection === 'Writing' || activeSection === 'Speaking'
-    ? 0
-    : questions.filter(q => !q.isCorrect && !q.unscored && !q.isUnanswered).length;
-  const unansweredCount = activeSection === 'Writing' || activeSection === 'Speaking'
-    ? 0
-    : questions.filter(q => q.isUnanswered).length;
-  const unscoredCount = activeSection === 'Writing' || activeSection === 'Speaking'
-    ? 0
-    : questions.filter(q => q.unscored).length;
+  const correctCount = questions.filter(q => q.isCorrect).length;
+  // 정답/오답/미답변/unscored 개수
+  const wrongCount = questions.filter(q => !q.isCorrect && !q.unscored && !q.isUnanswered).length;
+  const unansweredCount = questions.filter(q => q.isUnanswered).length;
+  const unscoredCount = questions.filter(q => q.unscored).length;
 
   // Calculate time display
   const timeMinutes = result.timeSpent ? Math.floor(result.timeSpent / 60) : 0;
   const timeSeconds = result.timeSpent ? result.timeSpent % 60 : 0;
   const timeDisplay = `${timeMinutes}'${String(timeSeconds).padStart(2, '0')}"`;
-
-  // Listening/Speaking audio progress now comes from real <audio> onTimeUpdate — no simulation needed
-
-  useEffect(() => {
-    if (speakingUserPlaying) {
-      userInterval.current = window.setInterval(() => {
-        setUserProgress(prev => {
-          if (prev >= 100) { setSpeakingUserPlaying(false); return 0; }
-          return prev + 2;
-        });
-      }, 100);
-    } else {
-      if (userInterval.current) clearInterval(userInterval.current);
-    }
-    return () => { if (userInterval.current) clearInterval(userInterval.current); };
-  }, [speakingUserPlaying]);
-
-  useEffect(() => {
-    if (speakingMaterialPlaying) {
-      materialInterval.current = window.setInterval(() => {
-        setMaterialProgress(prev => {
-          if (prev >= 100) { setSpeakingMaterialPlaying(false); return 0; }
-          return prev + 2;
-        });
-      }, 100);
-    } else {
-      if (materialInterval.current) clearInterval(materialInterval.current);
-    }
-    return () => { if (materialInterval.current) clearInterval(materialInterval.current); };
-  }, [speakingMaterialPlaying]);
 
   const toggleBookmark = (qId: string) => {
     setBookmarkedQuestions(prev => {
@@ -665,42 +469,17 @@ export function QuestionReviewFull({
     localStorage.setItem('wordLookupLanguage', lang);
   };
 
-  // ── Writing Build a Sentence — AI 해설 요청 핸들러 ──
-  // localStorage 캐시가 있으면 즉시 반환, 없으면 GLM/Claude 로 새로 생성.
-  // 회원 유료기간이 있는 학생은 처음 한 번 생성 후 계속 캐시로 열람.
-  const requestBuildSentenceExplain = async (params: {
-    questionId: string;
-    prompt: string;
-    words: string[];
-    correctAnswer: string;
-    sentenceEnding?: '.' | '?';
-    userAnswer?: string | null;
-  }) => {
-    const { questionId } = params;
-    if (bsLoadingIds.has(questionId)) return;
-    setBsErrorIds(prev => { const n = { ...prev }; delete n[questionId]; return n; });
-    setBsLoadingIds(prev => { const n = new Set(prev); n.add(questionId); return n; });
-    try {
-      const text = await fetchBuildSentenceExplanation(params);
-      setBsExplanations(prev => ({ ...prev, [questionId]: text }));
-    } catch (err: any) {
-      setBsErrorIds(prev => ({ ...prev, [questionId]: err?.message || '해설을 불러오지 못했어요.' }));
-    } finally {
-      setBsLoadingIds(prev => { const n = new Set(prev); n.delete(questionId); return n; });
-    }
-  };
-
   // Reading review — 툴 + 색상 변경 핸들러
   const handleToolChange = (tool: 'highlight' | 'underline' | null, color?: string) => {
     setActiveTool(tool);
     if (color) setActiveColor(color);
   };
 
-  // Reading/Writing review — 하이라이트/밑줄 모두 지우기
+  // Reading review — 하이라이트/밑줄 모두 지우기
   const handleClearAllHighlights = async () => {
     setActiveTool(null);
-    // DOM에서 <mark>, <u> 제거 (원래 텍스트로 복원) — Reading passageRef + Writing writingReviewRef 모두 정리
-    [passageRef.current, writingReviewRef.current].forEach(container => {
+    // DOM에서 <mark>, <u> 제거 (원래 텍스트로 복원)
+    [passageRef.current].forEach(container => {
       if (!container) return;
       const marks = container.querySelectorAll('mark, u');
       marks.forEach(m => {
@@ -714,12 +493,9 @@ export function QuestionReviewFull({
         }
       });
     });
-    // Supabase에서 삭제 — Reading passage 키 + Writing 키 모두
-    if (currentTestId) {
-      await Promise.all([
-        currentPassageKey ? deleteAllHighlights(currentTestId, currentPassageKey) : Promise.resolve(),
-        deleteAllHighlights(currentTestId, 'writing-review'),
-      ]);
+    // Supabase에서 삭제
+    if (currentTestId && currentPassageKey) {
+      await deleteAllHighlights(currentTestId, currentPassageKey);
     }
     setHighlights([]);
   };
@@ -793,17 +569,6 @@ export function QuestionReviewFull({
 
   // Reset audio states on question change
   useEffect(() => {
-    setSpeakingUserPlaying(false);
-    setSpeakingMaterialPlaying(false);
-    setModelProgress(0);
-    setUserProgress(0);
-    setMaterialProgress(0);
-    setShowModelText(false);
-    setShowFullText(false);
-    // 문제 이동 시 진행 중인 재녹음 정지
-    if (retakeRecorder.isRecording) retakeRecorder.stopRecording();
-    setRetakingQNum(null);
-    setRetakeUploading(false);
     setIsPlaying(false);
     setAudioProgress(0);
     if (listeningAudioRef.current) listeningAudioRef.current.pause();
@@ -838,69 +603,6 @@ export function QuestionReviewFull({
   }, [highlights, activeSection, currentQuestion]);
 
   const sectionTabs: SectionTab[] = ['Reading', 'Listening'];
-
-  const writingSectionQuestions = currentSection?.questions || [];
-  const writingBuildSentenceFromCms = writingSectionQuestions
-    .filter((question: any) => {
-      const type = String(question?.questionType || '').toLowerCase();
-      return type.includes('build a sentence') || type.includes('sentence');
-    })
-    .slice(0, 10)
-    .map((question: any, index: number) => {
-      const rawWords = Array.isArray(question?.words)
-        ? question.words
-        : Array.isArray(question?.options)
-        ? question.options
-        : [];
-      // CSV 헤더 단어(context, review, wordbank 등)가 word bank에 섞이는 현상 방지
-      const HEADER_WORDS = new Set(['context', 'review', 'wordbank', 'word bank', '단어', '문장끝']);
-      const cmsWords = rawWords.filter((w: any) => {
-        const normalized = String(w || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
-        return normalized && !HEADER_WORDS.has(normalized);
-      });
-
-      return {
-        id: `bs-q${index + 1}`,
-        number: index + 1,
-        prompt: question?.questionText || question?.text || `Build a Sentence ${index + 1}`,
-        words: cmsWords,
-        slotCount: Number(question?.slotCount) || 5,
-        correctAnswer: question?.correctAnswer as string || undefined,
-        sentenceEnding: (question?.sentenceEnding as '.' | '?') || '.',
-        avatar1ImageUrl: question?.avatar1ImageUrl || undefined,
-        avatar2ImageUrl: question?.avatar2ImageUrl || undefined,
-      } as WritingBuildSentenceReviewQuestion;
-    });
-
-  // Use CMS data directly — no hardcoded fallback
-  const writingBuildSentenceQuestions = writingBuildSentenceFromCms;
-
-  const writingModuleQuestionCount = activeSection === 'Writing'
-    ? activeModule === 1
-      ? writingBuildSentenceQuestions.length
-      : 1
-    : 0;
-
-  // Writing question pill data
-  const writingPills = Array.from({ length: writingModuleQuestionCount }, (_, i) => ({
-    id: `writing-${activeModule}-${i + 1}`,
-    number: i + 1,
-  }));
-
-  // Speaking question pill data
-  const speakingPills = speakingQs.map((q, i) => ({
-    id: q.id,
-    number: q.number,
-    isCorrect: true, // Speaking doesn't have right/wrong in the same way
-  }));
-
-  const currentSpeakingQ = speakingQs[currentQuestionIndex] || speakingQs[0];
-  const currentWritingBuildSentence = writingBuildSentenceQuestions[currentQuestionIndex] || writingBuildSentenceQuestions[0];
-
-  // CMS Writing questions (Email / Academic Discussion) for dynamic review
-  const writingCmsQuestions = (activeSection === 'Writing' ? (currentSection?.questions || []) : []) as any[];
-  const cmsEmailQ = writingCmsQuestions.find(q => q.questionType === 'Write an Email');
-  const cmsAcademicQ = writingCmsQuestions.find(q => q.questionType === 'Academic Discussion');
 
   const renderCompleteWordsPassage = () => {
     if (!readingCompleteWordsConfig) return null;
@@ -1046,23 +748,8 @@ export function QuestionReviewFull({
 
   // Module tab label helper
   const getModuleTabLabel = (mod: number) => {
-    if (activeSection === 'Writing') {
-      if (mod === 1) return 'Build a Sentence';
-      if (mod === 2) return 'Writing an Email';
-      return 'Academic Discussion';
-    }
-    if (activeSection === 'Speaking') return mod === 1 ? 'Listen and Speak' : 'Take an Interview';
     return `Module ${mod}`;
   };
-
-  useEffect(() => {
-    if (activeSection !== 'Writing') return;
-
-    const maxIndex = activeModule === 1 ? Math.max(0, writingBuildSentenceQuestions.length - 1) : 0;
-    if (currentQuestionIndex > maxIndex) {
-      setCurrentQuestionIndex(0);
-    }
-  }, [activeModule, activeSection, currentQuestionIndex, writingBuildSentenceQuestions.length]);
 
   return (
     <div className={`fixed inset-0 bg-white dark:bg-gray-900 z-50 flex flex-col overflow-hidden ${darkMode ? 'dark' : ''}`}>
@@ -1101,7 +788,7 @@ export function QuestionReviewFull({
         {/* Module/Task Tabs */}
         <div className="flex items-center justify-center">
           <div className="flex gap-3 md:gap-4">
-            {(activeSection === 'Writing' ? [1, 2, 3] : [1, 2]).map(mod => (
+            {[1, 2].map(mod => (
               <button
                 key={mod}
                 onClick={() => { setActiveModule(mod); setCurrentQuestionIndex(0); }}
@@ -1121,70 +808,6 @@ export function QuestionReviewFull({
         <div className="relative flex flex-wrap items-center justify-center mt-2 gap-2">
           {/* Question Pills only — flex-wrap 허용 */}
           <div className="flex flex-wrap gap-1.5 justify-center items-center">
-            {activeSection === 'Writing' && writingPills.map((q, idx) => {
-              const isCurrent = idx === currentQuestionIndex;
-              const fam = resultType === 'test' ? 'test' : resultType === 'training' ? 'training' : 'tpo';
-              // Writing qNo : M1→Q(index+1), M2→Q11, M3→Q12
-              const writingQNo = activeModule === 2 ? 11 : activeModule === 3 ? 12 : idx + 1;
-              const hasVideo = tpoNumber ? sectionVideoKeys.has(`${fam}:${tpoNumber}:writing:${writingQNo}`) : false;
-              return (
-                <button
-                  key={q.id}
-                  onClick={() => setCurrentQuestionIndex(idx)}
-                  className={`relative w-7 h-7 md:w-9 md:h-9 rounded-full text-[11px] md:text-sm font-bold flex items-center justify-center transition-all ${
-                    isCurrent
-                      ? 'text-white shadow-lg scale-110'
-                      : 'bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700'
-                  }`}
-                  style={{
-                    backgroundColor: isCurrent ? themeColor : undefined,
-                    borderColor: isCurrent ? themeColor : undefined
-                  }}
-                  title={hasVideo ? `Q${q.number} · 🎥 영상 있음` : `Q${q.number}`}
-                >
-                  Q{q.number}
-                  {hasVideo && (
-                    <span
-                      className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-white dark:ring-gray-900"
-                      style={{ backgroundColor: '#dc2626' }}
-                      aria-label="영상 있음"
-                    />
-                  )}
-                </button>
-              );
-            })}
-            {activeSection === 'Speaking' && speakingPills.map((q, idx) => {
-              const isCurrent = idx === currentQuestionIndex;
-              const fam = resultType === 'test' ? 'test' : resultType === 'training' ? 'training' : 'tpo';
-              // Speaking qNo : M1→Q(index+1), M2→Q(index+8)
-              const speakingQNo = activeModule === 1 ? idx + 1 : idx + 8;
-              const hasVideo = tpoNumber ? sectionVideoKeys.has(`${fam}:${tpoNumber}:speaking:${speakingQNo}`) : false;
-              return (
-                <button
-                  key={q.id}
-                  onClick={() => setCurrentQuestionIndex(idx)}
-                  className={`relative w-7 h-7 md:w-9 md:h-9 rounded-full text-[11px] md:text-sm font-bold flex items-center justify-center transition-all ${
-                    isCurrent
-                      ? 'text-white shadow-lg scale-110'
-                      : 'bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700'
-                  }`}
-                  style={{
-                    backgroundColor: isCurrent ? themeColor : undefined,
-                    borderColor: isCurrent ? themeColor : undefined
-                  }}
-                  title={hasVideo ? `Q${q.number} · 🎥 영상 있음` : `Q${q.number}`}
-                >
-                  Q{q.number}
-                  {hasVideo && (
-                    <span
-                      className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-white dark:ring-gray-900"
-                      style={{ backgroundColor: '#dc2626' }}
-                      aria-label="영상 있음"
-                    />
-                  )}
-                </button>
-              );
-            })}
             {(activeSection === 'Reading' || activeSection === 'Listening') && questions.map((q, idx) => {
               const isCurrent = idx === currentQuestionIndex;
               const isCorrect = q.isCorrect;
@@ -1332,7 +955,7 @@ export function QuestionReviewFull({
 
           {/* Stats — 자연스러운 flex flow */}
           <div className="hidden md:flex items-center gap-3 text-xs text-gray-600 dark:text-gray-300 shrink-0 ml-auto">
-            {activeSection !== 'Speaking' && activeSection !== 'Writing' && (
+            {(
               <div className="flex items-center gap-2 flex-wrap">
                 <div className="flex items-center gap-2 px-2.5 py-1 bg-gray-100 dark:bg-gray-800 rounded-lg">
                   <span className="text-gray-500 dark:text-gray-400 text-sm">Score</span>
@@ -1984,642 +1607,6 @@ export function QuestionReviewFull({
           )
         )}
 
-        {/* ===== WRITING CONTENT ===== */}
-        {activeSection === 'Writing' && (
-          <div
-            ref={writingReviewRef}
-            onMouseUp={(e) => handlePassageMouseUp(e, e.currentTarget.textContent || '', currentTestId, 'writing-review')}
-            className="max-w-7xl mx-auto w-full px-4 md:px-6 py-6 flex flex-col md:flex-row gap-6 overflow-auto"
-          >
-            {/* ---- Writing 1: Build a Sentence (Q1-Q10) ---- */}
-            {activeModule === 1 && currentWritingBuildSentence && (
-              <div className="w-full max-w-4xl mx-auto p-3 md:p-5">
-                <div className="bg-white dark:bg-gray-800">
-                  <h2 className="text-lg md:text-xl font-bold text-black dark:text-gray-100 mb-3 text-center">Make an appropriate sentence.</h2>
-
-                  <div className="space-y-3 mt-2 px-1 md:px-4">
-                    {/* Avatar 1 + prompt */}
-                    <div className="flex items-center gap-3 md:gap-4">
-                      <div className="w-12 h-12 md:w-14 md:h-14 rounded-full overflow-hidden border-2 border-[#1e6b73] flex-shrink-0 bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                        {currentWritingBuildSentence.avatar1ImageUrl
-                          ? <img src={currentWritingBuildSentence.avatar1ImageUrl} alt="Q" className="w-full h-full object-cover" />
-                          : <svg className="w-6 h-6 text-gray-400 dark:text-gray-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" /></svg>
-                        }
-                      </div>
-                      <div className="text-base md:text-lg text-gray-800 dark:text-gray-100">{currentWritingBuildSentence.prompt}</div>
-                    </div>
-
-                    {/* Avatar 2 + word chips */}
-                    <div className="flex items-center gap-3 md:gap-4">
-                      <div className="w-12 h-12 md:w-14 md:h-14 rounded-full overflow-hidden border-2 border-[#1e6b73] flex-shrink-0 bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                        {currentWritingBuildSentence.avatar2ImageUrl
-                          ? <img src={currentWritingBuildSentence.avatar2ImageUrl} alt="A" className="w-full h-full object-cover" />
-                          : <svg className="w-6 h-6 text-gray-400 dark:text-gray-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" /></svg>
-                        }
-                      </div>
-                      <div className="flex-1">
-                        {/* Word bank */}
-                        <div className="flex flex-wrap gap-1.5">
-                          {currentWritingBuildSentence.words.map((word, idx) => {
-                            const isPrefilled = word.startsWith('[') && word.endsWith(']');
-                            const display = word.replace(/^\[|\]$/g, '');
-                            return isPrefilled
-                              ? <span key={idx} className="text-lg font-medium text-gray-700 dark:text-gray-200">{display}</span>
-                              : <span key={idx} className="px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg text-lg text-gray-700 dark:text-gray-200 bg-gray-50 dark:bg-gray-700">{display}</span>;
-                          })}
-                        </div>
-                      </div>
-                    </div>
-
-                  </div>
-
-                  {/* Correct Answer + My Answer (below conversation) */}
-                  {(() => {
-                    // Reconstruct correct answer from words array if correctAnswer is missing
-                    const reconstructFromWords = () => {
-                      const parts = currentWritingBuildSentence.words.map(w =>
-                        w.startsWith('[') && w.endsWith(']') ? w.slice(1, -1) : w
-                      );
-                      return parts.join(' ');
-                    };
-                    const correctText = currentWritingBuildSentence.correctAnswer || reconstructFromWords();
-                    const ending = currentWritingBuildSentence.sentenceEnding || '.';
-                    const fullCorrect = `${correctText}${ending}`;
-                    // Writing Build a Sentence 시도 여부 — Q1-10 범위에 wrongAnswer가 하나라도 있으면 시도한 것
-                    const attemptedWriting = result.wrongAnswers.some(w => {
-                      const id = (w.questionId || '').toLowerCase();
-                      const num = parseInt(id);
-                      return !isNaN(num) && num >= 1 && num <= 10
-                        || id.startsWith('writing-bs') || id.startsWith('writing-')
-                        || id.startsWith('build-sentence') || id.includes('sentence');
-                    });
-                    return (
-                      <div className="mt-4 space-y-2 px-1 md:px-4">
-                        {correctText && (
-                          <div className="flex items-start gap-2">
-                            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mt-1.5 shrink-0 w-12">정답</p>
-                            <div className="flex-1 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700 rounded-lg px-3 py-2 text-base font-medium text-emerald-800 dark:text-emerald-200">
-                              {fullCorrect}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* User's answer + grading */}
-                        {(() => {
-                          const qNum = currentQuestionIndex + 1;
-                          const wrongEntry = result.wrongAnswers.find(w => {
-                            const id = (w.questionId || '').toLowerCase();
-                            return id === `writing-bs-${qNum}` || id === String(qNum)
-                              || id === `writing-${qNum}` || id === `build-sentence-${qNum}`
-                              || id === `bs-${qNum}` || id === `q${qNum}`;
-                          });
-                          const userAns = wrongEntry?.userAnswer;
-                          // 시도하지 않은 Writing 섹션 → 안 푼 것 = 틀린 것
-                          const isWrong = !!wrongEntry || !attemptedWriting;
-                          return (
-                            <div className="flex items-start gap-2">
-                              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mt-1.5 shrink-0 w-12">내 답</p>
-                              <div className="flex-1">
-                                <span className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-1 ${isWrong ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-700'}`}>
-                                  {isWrong ? '✕ 오답' : '✓ 정답'}
-                                </span>
-                                <div className={`rounded-lg px-3 py-2 text-base border ${
-                                  isWrong
-                                    ? 'bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-700 text-red-800 dark:text-red-200'
-                                    : 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200'
-                                }`}>
-                                  {userAns || (isWrong ? '(미제출)' : fullCorrect)}
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })()}
-
-                        {/* AI 해설 (GLM/Claude로 짧은 한국어 해설 생성) */}
-                        {(() => {
-                          const qNum = currentQuestionIndex + 1;
-                          const wrongEntry = result.wrongAnswers.find(w => {
-                            const id = (w.questionId || '').toLowerCase();
-                            return id === `writing-bs-${qNum}` || id === String(qNum)
-                              || id === `writing-${qNum}` || id === `build-sentence-${qNum}`
-                              || id === `bs-${qNum}` || id === `q${qNum}`;
-                          });
-                          const userAns = wrongEntry?.userAnswer || null;
-                          const qId = currentWritingBuildSentence.id || `writing-bs-${qNum}`;
-
-                          // 마운트 시 캐시 확인 (렌더 중 setState 방지: state에 없으면 캐시 직접 조회)
-                          const stateExplain = bsExplanations[qId];
-                          const cachedExplain = stateExplain || readCachedExplanation(qId, correctText);
-                          const isLoading = bsLoadingIds.has(qId);
-                          const errorMsg = bsErrorIds[qId];
-
-                          if (!correctText) return null;
-
-                          return (
-                            <div className="flex items-start gap-2 pt-1">
-                              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mt-1.5 shrink-0 w-12">해설</p>
-                              <div className="flex-1">
-                                {cachedExplain ? (
-                                  <div className="rounded-lg px-3 py-2.5 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-                                    <div className="flex items-center gap-1.5 mb-1">
-                                      <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                                      <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300">AI 해설</span>
-                                    </div>
-                                    <p className="text-sm text-gray-800 dark:text-gray-100 leading-relaxed whitespace-pre-line">
-                                      {cachedExplain}
-                                    </p>
-                                  </div>
-                                ) : isLoading ? (
-                                  <div className="rounded-lg px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs text-gray-500 flex items-center gap-2">
-                                    <span className="inline-block w-3 h-3 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
-                                    해설을 만드는 중…
-                                  </div>
-                                ) : (
-                                  <div>
-                                    <button
-                                      onClick={() => requestBuildSentenceExplain({
-                                        questionId: qId,
-                                        prompt: currentWritingBuildSentence.prompt,
-                                        words: currentWritingBuildSentence.words,
-                                        correctAnswer: correctText,
-                                        sentenceEnding: currentWritingBuildSentence.sentenceEnding,
-                                        userAnswer: userAns,
-                                      })}
-                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-amber-500 hover:bg-amber-600 transition-colors"
-                                    >
-                                      <Sparkles className="w-3.5 h-3.5" />
-                                      AI 해설 보기
-                                    </button>
-                                    {errorMsg && (
-                                      <p className="mt-1 text-[11px] text-red-500">{errorMsg} <button className="underline ml-1" onClick={() => requestBuildSentenceExplain({
-                                        questionId: qId,
-                                        prompt: currentWritingBuildSentence.prompt,
-                                        words: currentWritingBuildSentence.words,
-                                        correctAnswer: correctText,
-                                        sentenceEnding: currentWritingBuildSentence.sentenceEnding,
-                                        userAnswer: userAns,
-                                      })}>다시 시도</button></p>
-                                    )}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    );
-                  })()}
-                </div>
-
-                {/* 선생님 강의 영상 + 관련 Board Q&A — Writing M1 (Build a Sentence, Q1-10) */}
-                {tpoNumber && (() => {
-                  const qKey = buildQuestionKey({
-                    family:         (resultType === 'test' ? 'test' : resultType === 'training' ? 'training' : 'tpo'),
-                    testNumber:     tpoNumber,
-                    section:        'writing',
-                    questionNumber: currentQuestionIndex + 1,
-                  });
-                  return (
-                    <div className="mt-4">
-                      <div className="flex justify-center">
-                        <VideoLectureButton questionKey={qKey} themeColor={themeColor} onRequestLogin={onRequestLogin} />
-                      </div>
-                      <RelatedBoardPosts questionKey={qKey} themeColor={themeColor} />
-                    </div>
-                  );
-                })()}
-
-                {/* Nav buttons */}
-                <div className="flex justify-between mt-4">
-                  <button
-                    onClick={() => setCurrentQuestionIndex(Math.max(0, currentQuestionIndex - 1))}
-                    disabled={currentQuestionIndex === 0}
-                    className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 transition-all"
-                  >← Previous</button>
-                  <button
-                    onClick={() => setCurrentQuestionIndex(Math.min(totalQuestions - 1, currentQuestionIndex + 1))}
-                    disabled={currentQuestionIndex === totalQuestions - 1}
-                    className="px-4 py-2 rounded-lg text-sm font-medium text-white disabled:opacity-40 transition-all"
-                    style={{ backgroundColor: themeColor }}
-                  >Next →</button>
-                </div>
-              </div>
-            )}
-
-            {/* ---- Writing 2: Writing an Email ---- */}
-            {activeModule === 2 && (
-              <>
-                {/* Left: Prompt */}
-                <div className="md:w-2/5 p-3 md:p-5 overflow-auto bg-white dark:bg-gray-800 border-b md:border-b-0 md:border-r border-gray-300 dark:border-gray-700">
-                  <p className="text-sm md:text-base text-gray-800 dark:text-gray-100 leading-relaxed mb-3">
-                    {cmsEmailQ?.emailScenario || 'A new poetry magazine has asked its readers for submissions, and you want to submit two of your poems. However, you had a problem using the online submission form, and you are not certain that your submissions were received.'}
-                  </p>
-                  <p className="text-sm md:text-base text-gray-800 dark:text-gray-100 font-bold mb-2">
-                    {cmsEmailQ?.emailInstruction || 'Write an email to the editor of the magazine. In your email, do the following.'}
-                  </p>
-                  <ul className="space-y-1.5 mb-3">
-                    {(Array.isArray(cmsEmailQ?.emailBullets) && cmsEmailQ.emailBullets.length
-                      ? cmsEmailQ.emailBullets
-                      : ['Tell the editor what you like about the new magazine.', 'Describe the problem you experienced.', 'Ask about the status of your submissions.']
-                    ).map((bullet: string, i: number) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-black dark:bg-gray-300 mt-2 flex-shrink-0" />
-                        <span className="text-sm md:text-base text-gray-800 dark:text-gray-100">{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="text-sm md:text-base text-gray-800 dark:text-gray-100">Write as much as you can and in complete sentences.</p>
-                </div>
-                {/* Right: Email response area */}
-                <div className={`md:w-3/5 p-3 md:p-5 overflow-auto bg-gray-50 dark:bg-gray-900 transition-[padding] duration-200 ${aiTutorPinned ? 'md:pr-[420px]' : ''}`}>
-                  <h3 className="text-base md:text-lg font-bold text-gray-800 dark:text-gray-100 mb-3">Your Response:</h3>
-                  <div className="mb-2 text-sm md:text-base text-gray-700 dark:text-gray-300">
-                    <span className="font-bold">To:</span> {cmsEmailQ?.emailTo || 'editor@sunshinepoetymagazine.com'}
-                  </div>
-                  <div className="mb-3 text-sm md:text-base text-gray-700 dark:text-gray-300">
-                    <span className="font-bold">Subject:</span> {cmsEmailQ?.emailSubject || 'Problem using submission form'}
-                  </div>
-                  <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">내가 쓴 답안</p>
-                  <div className={`bg-white dark:bg-gray-800 border rounded-lg p-3 md:p-4 min-h-32 text-sm md:text-base whitespace-pre-wrap ${result.wrongAnswers[0]?.userAnswer ? 'text-gray-800 dark:text-gray-100 border-gray-300 dark:border-gray-600' : 'text-gray-400 italic border-gray-200 dark:border-gray-700'}`}>
-                    {result.wrongAnswers[0]?.userAnswer || '작성한 답안이 저장되지 않았습니다.'}
-                  </div>
-                  <div className="flex items-center justify-between mt-4">
-                    <button
-                      onClick={() => setShowWritingAiGrader('email')}
-                      disabled={!result.wrongAnswers[0]?.userAnswer?.trim()}
-                      className="flex items-center gap-2 bg-gradient-to-r from-[#1e6b73] to-[#2d8a8c] text-white px-4 py-2 rounded-xl text-xs font-bold hover:shadow-lg hover:shadow-[#1e6b73]/30 hover:-translate-y-0.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      AI 튜터로 첨삭받기
-                      <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded">6점 만점</span>
-                    </button>
-                    <button
-                      onClick={() => toggleBookmark('writing-email')}
-                      className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 hover:text-yellow-500 transition-colors"
-                    >
-                      {bookmarkedQuestions.has('writing-email') ? (
-                        <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
-                      ) : (
-                        <StarOff className="w-3.5 h-3.5" />
-                      )}
-                      <span>{bookmarkedQuestions.has('writing-email') ? 'Bookmarked' : 'Bookmark'}</span>
-                    </button>
-                  </div>
-
-                  {/* 선생님 강의 영상 + 관련 Board Q&A — Writing M2 (Email, Q11) */}
-                  {tpoNumber && (() => {
-                    const qKey = buildQuestionKey({
-                      family:         (resultType === 'test' ? 'test' : resultType === 'training' ? 'training' : 'tpo'),
-                      testNumber:     tpoNumber,
-                      section:        'writing',
-                      questionNumber: 11,
-                    });
-                    return (
-                      <div className="mt-4">
-                        <div className="flex justify-center">
-                          <VideoLectureButton questionKey={qKey} themeColor={themeColor} onRequestLogin={onRequestLogin} />
-                        </div>
-                        <RelatedBoardPosts questionKey={qKey} themeColor={themeColor} />
-                      </div>
-                    );
-                  })()}
-                </div>
-              </>
-            )}
-
-            {/* ---- Writing 3: Academic Discussion ---- */}
-            {activeModule === 3 && (
-              <>
-                {/* Left: Professor prompt */}
-                <div className="md:w-2/5 p-3 md:p-5 overflow-auto bg-white dark:bg-gray-800 border-b md:border-b-0 md:border-r border-gray-300 dark:border-gray-700">
-                  <p className="text-sm md:text-base text-gray-800 dark:text-gray-100 leading-relaxed mb-3 font-serif">
-                    {cmsAcademicQ?.questionText || "Your professor is teaching a class. Write a post responding to the professor's question."}
-                  </p>
-                  <div className="mb-3">
-                    <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2 font-serif">In your response, you should do the following.</p>
-                    <ul className="space-y-1 ml-4">
-                      <li className="flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-black dark:bg-gray-300 mt-2 flex-shrink-0" />
-                        <span className="text-sm md:text-base text-gray-800 dark:text-gray-100 font-serif">Express and support your opinion.</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-black dark:bg-gray-300 mt-2 flex-shrink-0" />
-                        <span className="text-sm md:text-base text-gray-800 dark:text-gray-100 font-serif">Make a contribution to the discussion in your own words.</span>
-                      </li>
-                    </ul>
-                  </div>
-                  <p className="text-sm md:text-base text-gray-800 dark:text-gray-100 mb-4 font-serif">An effective response will contain at least 100 words.</p>
-                  <div className="border-t border-gray-300 dark:border-gray-600 pt-4">
-                    <div className="flex flex-col items-center mb-3">
-                      <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#1e6b73] mb-1.5 bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                        {cmsAcademicQ?.professorImageUrl ? (
-                          <img src={cmsAcademicQ.professorImageUrl} alt="Professor" className="w-full h-full object-cover" />
-                        ) : (
-                          <svg className="w-7 h-7 text-gray-300 dark:text-gray-600" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-                        )}
-                      </div>
-                      <p className="font-bold text-sm md:text-base text-gray-900 dark:text-gray-100 font-serif">{cmsAcademicQ?.professorName || 'Professor'}</p>
-                    </div>
-                    <p className="text-sm md:text-base text-gray-800 dark:text-gray-100 leading-relaxed font-serif">
-                      {cmsAcademicQ?.professorMessage || cmsAcademicQ?.questionText || '(No professor message in CMS)'}
-                    </p>
-                  </div>
-                </div>
-                {/* Right: Student responses + user response */}
-                <div className={`md:w-3/5 p-3 md:p-5 overflow-auto bg-[#f8f7f3] dark:bg-gray-900 transition-[padding] duration-200 ${aiTutorPinned ? 'md:pr-[420px]' : ''}`}>
-                  <div className="space-y-3 mb-4">
-                    <div className="flex items-start gap-2.5 rounded-2xl bg-white/80 dark:bg-gray-800/80 p-3 shadow-sm border border-[#e7e3d7] dark:border-gray-700">
-                      <div className="w-9 h-9 rounded-full flex-shrink-0 overflow-hidden border-2 border-[#c9b99b] bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                        {cmsAcademicQ?.student1ImageUrl ? (
-                          <img src={cmsAcademicQ.student1ImageUrl} alt="Student 1" className="w-full h-full object-cover" />
-                        ) : (
-                          <svg className="w-5 h-5 text-gray-300 dark:text-gray-600" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-                        )}
-                      </div>
-                      <div className="flex-1">
-                        {cmsAcademicQ?.student1Name && <p className="font-bold text-sm text-gray-700 dark:text-gray-200 font-serif mb-0.5">{cmsAcademicQ.student1Name}</p>}
-                        <p className="text-sm md:text-base text-gray-800 dark:text-gray-100 leading-relaxed font-serif">
-                          {cmsAcademicQ?.student1Message || '(No student 1 message in CMS)'}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-2.5 rounded-2xl bg-white/80 dark:bg-gray-800/80 p-3 shadow-sm border border-[#e7e3d7] dark:border-gray-700">
-                      <div className="w-9 h-9 rounded-full flex-shrink-0 overflow-hidden border-2 border-[#c9b99b] bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                        {cmsAcademicQ?.student2ImageUrl ? (
-                          <img src={cmsAcademicQ.student2ImageUrl} alt="Student 2" className="w-full h-full object-cover" />
-                        ) : (
-                          <svg className="w-5 h-5 text-gray-300 dark:text-gray-600" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-                        )}
-                      </div>
-                      <div className="flex-1">
-                        {cmsAcademicQ?.student2Name && <p className="font-bold text-sm text-gray-700 dark:text-gray-200 font-serif mb-0.5">{cmsAcademicQ.student2Name}</p>}
-                        <p className="text-sm md:text-base text-gray-800 dark:text-gray-100 leading-relaxed font-serif">
-                          {cmsAcademicQ?.student2Message || '(No student 2 message in CMS)'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-white dark:bg-gray-800 rounded-2xl p-3 md:p-4 shadow-sm border border-[#ddd4c4] dark:border-gray-700">
-                    <h3 className="text-base md:text-lg font-bold text-gray-800 dark:text-gray-100 mb-2 font-serif">Your Response:</h3>
-                    <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">내가 쓴 답안</p>
-                    <div className={`border rounded-xl p-3 md:p-4 min-h-32 text-sm md:text-base whitespace-pre-wrap font-serif ${result.wrongAnswers[1]?.userAnswer ? 'bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-100 border-gray-200 dark:border-gray-600' : 'bg-gray-50 dark:bg-gray-700 text-gray-400 italic border-gray-200 dark:border-gray-600'}`}>
-                      {result.wrongAnswers[1]?.userAnswer || '작성한 답안이 저장되지 않았습니다.'}
-                    </div>
-                    <div className="flex items-center justify-between mt-4">
-                      <button
-                        onClick={() => setShowWritingAiGrader('discussion')}
-                        disabled={!result.wrongAnswers[1]?.userAnswer?.trim()}
-                        className="flex items-center gap-2 bg-gradient-to-r from-[#1e6b73] to-[#2d8a8c] text-white px-4 py-2 rounded-xl text-xs font-bold hover:shadow-lg hover:shadow-[#1e6b73]/30 hover:-translate-y-0.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-                      >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        AI 튜터로 첨삭받기
-                        <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded">6점 만점</span>
-                      </button>
-                      <button
-                        onClick={() => toggleBookmark('writing-discussion')}
-                        className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 hover:text-yellow-500 transition-colors"
-                      >
-                        {bookmarkedQuestions.has('writing-discussion') ? (
-                          <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
-                        ) : (
-                          <StarOff className="w-3.5 h-3.5" />
-                        )}
-                        <span>{bookmarkedQuestions.has('writing-discussion') ? 'Bookmarked' : 'Bookmark'}</span>
-                      </button>
-                    </div>
-
-                    {/* 선생님 강의 영상 + 관련 Board Q&A — Writing M3 (Academic Discussion, Q12) */}
-                    {tpoNumber && (() => {
-                      const qKey = buildQuestionKey({
-                        family:         (resultType === 'test' ? 'test' : resultType === 'training' ? 'training' : 'tpo'),
-                        testNumber:     tpoNumber,
-                        section:        'writing',
-                        questionNumber: 12,
-                      });
-                      return (
-                        <div className="mt-4">
-                          <div className="flex justify-center">
-                            <VideoLectureButton questionKey={qKey} themeColor={themeColor} onRequestLogin={onRequestLogin} />
-                          </div>
-                          <RelatedBoardPosts questionKey={qKey} themeColor={themeColor} />
-                        </div>
-                      );
-                    })()}
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {/* ===== SPEAKING CONTENT ===== */}
-        {activeSection === 'Speaking' && currentSpeakingQ && (
-          <div className="max-w-4xl mx-auto px-4 md:px-6 py-3">
-            <div key={currentSpeakingQ.id} className="animate-[fadeIn_0.2s_ease-out]">
-              {/* Question header */}
-              <div className="flex items-center justify-between mb-3">
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Question {currentQuestionIndex + 1} of {speakingQuestionCount}
-                </p>
-                <span className="px-3 py-1 rounded-full text-xs font-bold text-white" style={{ backgroundColor: themeColor }}>
-                  {currentSpeakingQ.taskGroup}
-                </span>
-              </div>
-
-              {/* Prompt — Listen and Speak(따라 말하기)는 실전에서 문장 텍스트를 보여주지 않으므로
-                  리뷰에서도 노출하지 않음 (스크립트는 View Script 토글로 확인 가능) */}
-              {currentSpeakingQ.taskGroup !== 'Listen and Speak' && (
-                <div className="mb-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400 mb-2">Prompt</p>
-                  <p className="text-base md:text-lg text-gray-900 dark:text-gray-100 leading-relaxed font-medium">{currentSpeakingQ.prompt}</p>
-                </div>
-              )}
-
-              {/* Reference image + question audio (실제 시험 화면 구조) */}
-              <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-4 mb-3">
-                <div className="flex justify-center mb-3">
-                  <div className="w-40 h-40 md:w-48 md:h-48 rounded-xl border-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 overflow-hidden flex items-center justify-center">
-                    {currentSpeakingQ.materialImage ? (
-                      <ImageWithFallback
-                        src={currentSpeakingQ.materialImage}
-                        alt="Speaking material"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <svg className="w-16 h-16 text-gray-300" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
-                      </svg>
-                    )}
-                  </div>
-                </div>
-
-                {/* Question audio player — UniversalAudioPlayer */}
-                {currentSpeakingQ.audioUrl ? (
-                  <UniversalAudioPlayer
-                    key={`spk-audio-${currentQuestionIndex}-${activeModule}`}
-                    audioUrl={currentSpeakingQ.audioUrl}
-                    qNum={currentQuestionIndex + 1}
-                    label="Play Audio"
-                    color="#0d3b4a"
-                  />
-                ) : (
-                  <p className="text-center text-xs text-gray-400 italic">CMS에 등록된 오디오가 없습니다.</p>
-                )}
-
-                {/* Script toggle */}
-                <div className="text-center mt-2">
-                  <button
-                    onClick={() => setShowModelText(!showModelText)}
-                    className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
-                  >
-                    {showModelText ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    <span>{showModelText ? 'Hide Script' : 'View Script'}</span>
-                  </button>
-                  {showModelText && currentSpeakingQ.transcript && (
-                    <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mt-2 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 animate-[fadeIn_0.2s_ease-out]">
-                      {currentSpeakingQ.transcript}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* My Recording + 재녹음(새 녹음) */}
-              {(() => {
-                const qNum = activeModule === 1 ? currentQuestionIndex + 1 : currentQuestionIndex + 8;
-                const recUrl = speakingRecordings[String(qNum)];
-                const retakeUrl = speakingRecordings[String(qNum + 100)];
-                const isRetaking = retakingQNum === qNum && retakeRecorder.isRecording;
-                const showRetakePreview = retakingQNum === qNum && !!retakeRecorder.audioUrl;
-                return (
-                  <div className="bg-blue-50 dark:bg-blue-900/30 rounded-xl border border-blue-200 dark:border-blue-800 p-4 mb-3 space-y-3">
-                    {/* 기존 녹음 (My Recording) */}
-                    <div>
-                      <div className="flex items-center gap-2 mb-2 flex-wrap">
-                        <div className="w-9 h-9 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
-                          <Mic className="w-4 h-4 text-blue-600 dark:text-blue-300" />
-                        </div>
-                        <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-500 text-white">
-                          My Recording — Q{qNum}
-                        </span>
-                        <div className="ml-auto flex items-center gap-1.5">
-                          {isRetaking ? (
-                            <button
-                              onClick={() => retakeRecorder.stopRecording()}
-                              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-red-500 text-white hover:bg-red-600"
-                            >
-                              <Square className="w-3 h-3 fill-white" /> 정지
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => { retakeUploadedRef.current = false; setRetakingQNum(qNum); retakeRecorder.startRecording(); }}
-                              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-500 text-white hover:bg-blue-600"
-                            >
-                              <Mic className="w-3 h-3" /> 재녹음
-                            </button>
-                          )}
-                          {recUrl && (
-                            <button
-                              onClick={() => handleDeleteRecording(qNum)}
-                              title="녹음 삭제"
-                              className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-white dark:hover:bg-gray-800"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      {isRetaking ? (
-                        <p className="text-xs text-red-500 font-medium">녹음 중... 말한 뒤 정지를 누르세요.</p>
-                      ) : retakeUploading && retakingQNum === qNum ? (
-                        <p className="text-xs text-gray-400 italic">업로드 중...</p>
-                      ) : recUrl ? (
-                        <AudioPlayer src={recUrl} qNum={qNum} />
-                      ) : (
-                        <p className="text-xs text-gray-400 dark:text-gray-500 italic">
-                          녹음이 없습니다. (스피킹 세션 완료 후 표시됩니다)
-                        </p>
-                      )}
-                      {retakeRecorder.error && retakingQNum === qNum && (
-                        <p className="text-xs text-red-500 mt-1">{retakeRecorder.error}</p>
-                      )}
-                    </div>
-                    {/* 새 녹음 (재녹음) — 기존 My Recording 과 별도 슬롯 */}
-                    {(retakeUrl || showRetakePreview) && (
-                      <div className="border-t border-blue-200 dark:border-blue-800 pt-3">
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white">
-                            새 녹음 — Q{qNum}
-                          </span>
-                          {retakeUrl && (
-                            <button
-                              onClick={() => handleDeleteRecording(qNum + 100)}
-                              title="새 녹음 삭제"
-                              className="ml-auto p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-white dark:hover:bg-gray-800"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-                        <AudioPlayer src={retakeUrl || (retakeRecorder.audioUrl as string)} qNum={qNum + 100} />
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-
-              {/* 선생님 강의 영상 + 관련 Board Q&A — Speaking */}
-              {tpoNumber && (() => {
-                const qKey = buildQuestionKey({
-                  family:         (resultType === 'test' ? 'test' : resultType === 'training' ? 'training' : 'tpo'),
-                  testNumber:     tpoNumber,
-                  section:        'speaking',
-                  questionNumber: activeModule === 1 ? currentQuestionIndex + 1 : currentQuestionIndex + 8,
-                });
-                return (
-                  <div className="mb-3">
-                    <div className="flex justify-center">
-                      <VideoLectureButton questionKey={qKey} themeColor={themeColor} onRequestLogin={onRequestLogin} />
-                    </div>
-                    <RelatedBoardPosts questionKey={qKey} themeColor={themeColor} />
-                  </div>
-                );
-              })()}
-
-              {/* Bookmark + Nav */}
-              <div className="flex items-center justify-end mb-2">
-                <button
-                  onClick={() => toggleBookmark(currentSpeakingQ.id)}
-                  className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 hover:text-yellow-500 transition-colors"
-                >
-                  {bookmarkedQuestions.has(currentSpeakingQ.id) ? (
-                    <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                  ) : (
-                    <StarOff className="w-4 h-4" />
-                  )}
-                  <span>{bookmarkedQuestions.has(currentSpeakingQ.id) ? 'Bookmarked' : 'Bookmark'}</span>
-                </button>
-              </div>
-
-              <div className="flex justify-between pb-3">
-                <button
-                  onClick={() => setCurrentQuestionIndex(Math.max(0, currentQuestionIndex - 1))}
-                  disabled={currentQuestionIndex === 0}
-                  className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                >
-                  ← Previous
-                </button>
-                <button
-                  onClick={() => setCurrentQuestionIndex(Math.min(speakingQuestionCount - 1, currentQuestionIndex + 1))}
-                  disabled={currentQuestionIndex === speakingQuestionCount - 1}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                  style={{ backgroundColor: themeColor }}
-                >
-                  Next →
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Footer */}
@@ -2635,7 +1622,6 @@ export function QuestionReviewFull({
         zIndex={60}
         contextLabel={`Review · ${activeSection} (Q${currentQuestionIndex + 1})`}
         pinnable={true}
-        onPinnedChange={setAiTutorPinned}
         suggestedQuestions={
           activeSection === 'Reading'
             ? [
@@ -2653,56 +1639,9 @@ export function QuestionReviewFull({
                 '🧩 Main Idea / Attitude / Inference 문제 접근법',
                 '📝 스크립트의 핵심 어휘·표현 5가지',
               ]
-            : activeSection === 'Writing' && activeModule === 1
-            ? [
-                '✍️ 제시된 단어로 자연스러운 문장 조합 알려줘',
-                '📚 이 문장의 문법 포인트(어순/시제/조사)는?',
-                '💡 같은 뜻을 다른 표현으로 바꾼다면?',
-                '❓ 내 답과 정답의 차이가 뭐야?',
-              ]
-            : activeSection === 'Writing' && activeModule === 2
-            ? [
-                '📌 문제 핵심 요구사항 & 추천 구조',
-                '👥 상황별 맞춤 어휘 & 이메일 표현',
-                '✍️ 이메일 도입부(첫 문장) 추천',
-                '💡 본문 전개용 브레인스토밍 아이디어',
-              ]
-            : activeSection === 'Writing' && activeModule === 3
-            ? [
-                '📌 토론 주제 및 학생 의견 핵심 요약',
-                '👥 타인 의견 인용 및 연계 표현 추천',
-                '✍️ 토론형 라이팅 도입부(첫 문장) 예시',
-                '💡 독창적 의견 전개를 위한 브레인스토밍',
-              ]
-            : activeSection === 'Speaking'
-            ? [
-                '🎙️ 이 문제의 이상적인 답변 구조(Opening / Body / Closing)',
-                '📚 사용하면 좋은 핵심 표현·접속사 5가지',
-                '⏱️ 시간 분배(Prep · Speak) 전략 알려줘',
-                '💡 내 답변의 약한 부분(발음·유창성·논리) 진단해줘',
-                '🗣️ 비슷한 유형 모범답 예시 1개',
-              ]
             : undefined
         }
       />
-
-      {/* Writing AI 채점 — TPO review Email/Discussion */}
-      {showWritingAiGrader === 'email' && cmsEmailQ && (
-        <WritingReviewAiTutor
-          writingType="email"
-          userAnswer={result.wrongAnswers[0]?.userAnswer || ''}
-          questionData={cmsEmailQ}
-          onClose={() => setShowWritingAiGrader(null)}
-        />
-      )}
-      {showWritingAiGrader === 'discussion' && cmsAcademicQ && (
-        <WritingReviewAiTutor
-          writingType="discussion"
-          userAnswer={result.wrongAnswers[1]?.userAnswer || ''}
-          questionData={cmsAcademicQ}
-          onClose={() => setShowWritingAiGrader(null)}
-        />
-      )}
 
       {/* 단어 뜻 팝업 — 리딩 review에서 단어 클릭 시 표시 */}
       {popupData && (
