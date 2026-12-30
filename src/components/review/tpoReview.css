@@ -1,7 +1,7 @@
 /* 실전 문제 복습 화면 (TpoReview) — HSK2 복습 화면의 배치를 이 사이트의 청록 색으로 옮긴 것 */
-.tr-root{--bg:#f2f6f6;--surface:#fff;--ink:#1c2b2d;--muted:#566a6d;--line:#d5e1e2;--accent:#1e6b73;--soft:#e5f2f3;--ok:#1b7a50;--ok-soft:#e1f3e9;--bad:#b4372f;--bad-soft:#f9e7e5;--on:#fff;
+.tr-root{--bg:#f4f7f5;--surface:#fff;--ink:#1c2b2d;--muted:#566a6d;--line:#d7e2db;--accent:#1a6b3c;--soft:#e6efe9;--ok:#1b7a50;--ok-soft:#e1f3e9;--bad:#b4372f;--bad-soft:#f9e7e5;--on:#fff;
   position:fixed;inset:0;z-index:60;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);font-family:Inter,'Noto Sans KR','Malgun Gothic',sans-serif;font-size:16px;line-height:1.6}
-.tr-root.dark{--bg:#10181a;--surface:#182325;--ink:#e4edee;--muted:#9ab0b3;--line:#2c3d40;--accent:#5cc3ce;--soft:#17363a;--ok:#5cc497;--ok-soft:#173327;--bad:#ee8a80;--bad-soft:#3a1f1d;--on:#0b1719;color-scheme:dark}
+.tr-root.dark{--bg:#10181a;--surface:#182325;--ink:#e4edee;--muted:#9ab0b3;--line:#2c3d40;--accent:#58b98a;--soft:#1a3326;--ok:#5cc497;--ok-soft:#173327;--bad:#ee8a80;--bad-soft:#3a1f1d;--on:#0b1719;color-scheme:dark}
 .tr-root button{cursor:pointer}.tr-root button:disabled{cursor:default}.tr-root button:focus-visible,.tr-root a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 :where(.tr-root) :where(h1,h2,h3,p){margin:0}
 .tr-wrap{max-width:1440px;margin:0 auto;padding:18px 96px 60px 24px;display:grid;gap:13px}

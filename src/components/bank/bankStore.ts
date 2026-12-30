@@ -45,6 +45,22 @@ export interface BankSet {
 /** 화면에 보일 제목. 원본 자료의 출처 번호('TTM 39 - ')는 학생에게 뜻이 없어 떼고 보인다. 저장된 제목(key)은 그대로 */
 export const shownTitle = (title: string) => title.replace(/^TTM\s*\d+\s*[-\u2013\u2014:]\s*/i, '').trim() || title;
 
+/** 문제 유형 내부 키를 TOEIC 파트 표시 이름으로 바꾼다. 모르는 키는 그대로 둔다 */
+export const toeicTypeLabel = (type: string): string => {
+  const label: Record<string, string> = {
+    'complete words': 'Part 5 · Incomplete Sentences',
+    'read in daily life': 'Part 6 · Text Completion',
+    'read an academic passage': 'Part 7 · Reading Comprehension',
+    'listen and response': 'Part 1 · Photographs',
+    'campus conversation': 'Part 2 · Question-Response',
+    'short conversation': 'Part 3 · Conversations',
+    'announcements': 'Part 3 · Conversations',
+    'academic talk': 'Part 4 · Talks',
+    'academic lecture': 'Part 4 · Talks',
+  };
+  return label[String(type ?? '').trim().toLowerCase()] ?? type;
+};
+
 const slug = (s: string) => {
   let h = 7;
   for (const c of s.trim().toLowerCase()) h = (h * 31 + c.codePointAt(0)!) >>> 0;

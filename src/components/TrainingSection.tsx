@@ -16,15 +16,15 @@ import { isCompleteWordsType, getCompleteWordsBlankCount } from '../utils/readin
 
 const questionTypesBySubject = {
   'Reading': [
-    { id: 'vocabulary', name: 'Complete Words', icon: BookOpen, description: '단어 의미 파악' },
-    { id: 'factual', name: 'Read in Daily Life', icon: Target, description: '사실 정보 찾기' },
-    { id: 'inference', name: 'Read an Academic Passage', icon: BookOpen, description: '내용 추론' }
+    { id: 'vocabulary', name: 'Complete Words', label: 'Part 5 · Incomplete Sentences', icon: BookOpen, description: '단어 의미 파악' },
+    { id: 'factual', name: 'Read in Daily Life', label: 'Part 6 · Text Completion', icon: Target, description: '사실 정보 찾기' },
+    { id: 'inference', name: 'Read an Academic Passage', label: 'Part 7 · Reading Comprehension', icon: BookOpen, description: '내용 추론' }
   ],
   'Listening': [
-    { id: 'detail', name: 'Listen and Response', icon: BookOpen, description: '세부 정보 이해' },
-    { id: 'function', name: 'Short Conversation', icon: BarChart3, description: '대화 기능 파악' },
-    { id: 'attitude', name: 'Announcements', icon: BookOpen, description: '화자 태도 파악' },
-    { id: 'academic-talk', name: 'Academic Talk', icon: Target, description: '학술 강의 이해' }
+    { id: 'detail', name: 'Listen and Response', label: 'Part 1 · Photographs', icon: BookOpen, description: '세부 정보 이해' },
+    { id: 'function', name: 'Short Conversation', label: 'Part 3 · Conversations', icon: BarChart3, description: '대화 기능 파악' },
+    { id: 'attitude', name: 'Announcements', label: 'Part 3 · Conversations', icon: BookOpen, description: '화자 태도 파악' },
+    { id: 'academic-talk', name: 'Academic Talk', label: 'Part 4 · Talks', icon: Target, description: '학술 강의 이해' }
   ]
 };
 
@@ -341,10 +341,11 @@ export function TrainingSection({
       return;
     }
 
-    const sessionTitle = `${selectedSubject} ${selectedQuestionType.name} 전문훈련`;
+    const typeLabel = selectedQuestionType.label || selectedQuestionType.name;
+    const sessionTitle = `${selectedSubject} ${typeLabel} 전문훈련`;
     setActiveTrainingSession({
       subject: selectedSubject as ActiveTrainingSession['subject'],
-      questionType: selectedQuestionType.name,
+      questionType: typeLabel,
       difficulty: selectedDifficulty,
       questions: sampledQuestions,
       startTime: Date.now(),
@@ -353,10 +354,10 @@ export function TrainingSection({
     setShowTrainingInterface(true);
 
     const testInfo = {
-      title: `${selectedSubject} ${selectedQuestionType.name} 전문훈련`,
+      title: `${selectedSubject} ${typeLabel} 전문훈련`,
       type: 'Training',
       category: selectedSubject,
-      testName: `${selectedSubject} - ${selectedQuestionType.name} Training`,
+      testName: `${selectedSubject} - ${typeLabel} Training`,
       source: '전문훈련',
       difficulty: selectedDifficulty,
       questionCount: `${sampledQuestions.length}문제`,
@@ -651,7 +652,7 @@ export function TrainingSection({
                     }`}
                   >
                     <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-[#2d7a7c]'}`} />
-                    {type.name}
+                    {type.label}
                     {isSelected && <Check className="w-3.5 h-3.5" />}
                     {uploadedCount > 0 && (
                       <span className={`ml-0.5 rounded-full px-1.5 py-0.5 text-[10px] ${
@@ -748,7 +749,7 @@ export function TrainingSection({
                       <span>{hasQuestions ? '✅' : '⚠️'}</span>
                       <span>
                         {hasQuestions
-                          ? `${selectedSubject} · ${selectedQuestionType.name} · ${selectedDifficulty} 기준으로 ${availableQuestions}개의 실전형 문제가 연동되어 있습니다.`
+                          ? `${selectedSubject} · ${selectedQuestionType.label || selectedQuestionType.name} · ${selectedDifficulty} 기준으로 ${availableQuestions}개의 실전형 문제가 연동되어 있습니다.`
                           : '현재 선택(유형 · 난이도 · 연도/월) 기준으로 연동된 문제가 없습니다. 난이도를 바꾸거나, 상단 Year/Month 필터를 "전체"로 넓혀보세요.'}
                       </span>
                     </div>

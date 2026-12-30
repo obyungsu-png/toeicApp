@@ -15,6 +15,7 @@ import { Choices, LETTERS, Material, Script, Sentence } from './ReviewParts';
 import { InkLayer, usePenLive, type InkPage } from './InkLayer';
 import { buildReview, hashOf, isOpen, notesOf, rightCount, splitExplanation, tally, vocabOf, type Progress, type Rec, type ReviewItem, type SectionName } from './reviewModel';
 import { strategyOf } from './strategy';
+import { toeicTypeLabel } from '../bank/bankStore';
 import { WordBook } from './WordBook';
 import { applyNotes, useReviewNotes } from './reviewNotes';
 import './tpoReview.css';
@@ -151,7 +152,7 @@ export function TpoReview({ test, title, bank, initialSection, onExit, training 
           </div>}
           {sec.parts.filter(p => p.module === part.module).map(p => { const c = tally(p.items, progress); return (
             <button key={p.id} type="button" className="tr-part" aria-current={p === part || undefined} onClick={() => open(sec.name, p.items[0].key)}>
-              {p.type} {partRange(p.items)}<small aria-label={`푼 문제 ${c.done}/${c.total}`}>{c.done}/{c.total}</small>
+              {toeicTypeLabel(p.type)} {partRange(p.items)}<small aria-label={`푼 문제 ${c.done}/${c.total}`}>{c.done}/{c.total}</small>
             </button>
           ); })}
         </div>}
@@ -165,7 +166,7 @@ export function TpoReview({ test, title, bank, initialSection, onExit, training 
         <div className={`tr-board${pen || penLive || ink[it.key] ? ' inked' : ''}`}>
           <section className="tr-pane tr-left"><Material it={it.kind === 'blanks' ? applyNotes(it, notes) : it} rec={rec} set={setRec} testId={`${bank}-${test.testNumber}-reading`} passageKey={training ? hashOf(it.passageText) : `reading-m${it.module}-q${groupItems[0].q.questionNumber}`} /></section>
           <section className="tr-pane tr-right" key={`q-${it.key}`}>
-            <div className="tr-qhead"><span className="tr-qnum">{it.label}</span><span className="tr-tag">{sec.twoModules ? `Module ${it.module} · ` : ''}{it.type}</span>{training?.past(it) && <span className="tr-note" style={{ whiteSpace: 'nowrap' }}>{training.past(it)}</span>}</div>
+            <div className="tr-qhead"><span className="tr-qnum">{it.label}</span><span className="tr-tag">{sec.twoModules ? `Module ${it.module} · ` : ''}{toeicTypeLabel(it.type)}</span>{training?.past(it) && <span className="tr-note" style={{ whiteSpace: 'nowrap' }}>{training.past(it)}</span>}</div>
             <p className="tr-guide">{it.sentence || it.kind !== 'sentence' ? GUIDE[it.kind] : '이 문제는 정답 문장이 등록되지 않아 바로 채점할 수 없어요.'}</p>
             {it.kind === 'choice' && it.q.questionText && <p className="tr-stem">{it.q.questionText}</p>}
             {it.kind === 'choice' && <Choices it={it} rec={rec} set={setRec} />}

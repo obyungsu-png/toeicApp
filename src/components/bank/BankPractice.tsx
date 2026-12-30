@@ -10,7 +10,7 @@ import { warmPictures } from '../../utils/mediaCache';
 import { BlankButtons } from '../review/BlankCheck';
 import { Choices, Material, Player, Script, Sentence } from '../review/ReviewParts';
 import { isOpen, rightCount, tally, vocabOf, type Progress, type Rec, type ReviewItem } from '../review/reviewModel';
-import { itemsOf, loadSet, shownTitle, type BankMeta, type BankSet } from './bankStore';
+import { itemsOf, loadSet, shownTitle, toeicTypeLabel, type BankMeta, type BankSet } from './bankStore';
 import { applyNotes, useReviewNotes } from '../review/reviewNotes';
 
 const EMPTY: Rec = {};
@@ -107,7 +107,7 @@ export function BankPractice({ meta, startAt, onPrev, onNext, onDone }: Props) {
   return (
     <>
       <div className="qb-head">
-        <p className="qb-crumb"><b>{meta.type}</b> · {meta.date} · {shownTitle(meta.title)}</p>
+        <p className="qb-crumb"><b>{toeicTypeLabel(meta.type)}</b> · {meta.date} · {shownTitle(meta.title)}</p>
         <span className="tr-score">{graded ? <>맞힌 문제 <b>{score.ok}</b> / {score.total} (푼 문제 {score.done})</> : <>푼 문제 <b>{score.done}</b> / {score.total}</>}</span>
       </div>
       {items.length > 1 && <div className="tr-chips" role="navigation" aria-label="문제 번호">
@@ -119,7 +119,7 @@ export function BankPractice({ meta, startAt, onPrev, onNext, onDone }: Props) {
       <div className={`tr-board${pen || ink[it.key] ? ' inked' : ''}`}>
         <section className="tr-pane tr-left"><Material it={it.kind === 'blanks' ? applyNotes(it, notes) : it} rec={rec} set={setRec} testId={meta.id} passageKey={`${meta.id}-${it.group}`} /></section>
         <section className="tr-pane tr-right" key={it.key}>
-          <div className="tr-qhead"><span className="tr-qnum">{it.label}</span><span className="tr-tag">{it.type}</span></div>
+          <div className="tr-qhead"><span className="tr-qnum">{it.label}</span><span className="tr-tag">{toeicTypeLabel(it.type)}</span></div>
           {(it.sentence || it.kind !== 'sentence') && <p className="tr-guide">{GUIDE[it.kind]}</p>}
           {it.kind === 'choice' && it.q.questionText && <p className="tr-stem">{it.q.questionText}</p>}
           {it.kind === 'choice' && <Choices it={it} rec={rec} set={setRec} />}

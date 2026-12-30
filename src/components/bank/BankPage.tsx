@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, Lock, Moon, PanelLeftClose, PanelLeftOpen, Pencil, Search, Sun, Upload } from 'lucide-react';
 import { SECTIONS, type SectionName } from '../review/reviewModel';
-import { cachedIndex, loadIndex, shownTitle, TYPES, type BankMeta } from './bankStore';
+import { cachedIndex, loadIndex, shownTitle, toeicTypeLabel, TYPES, type BankMeta } from './bankStore';
 import { BankPractice } from './BankPractice';
 import { BankEdit, BankUpload } from './BankUpload';
 import '../review/tpoReview.css';
@@ -83,7 +83,7 @@ export default function BankPage({ isAdmin, onAdmin, access, accessReason, onUnl
     return (
       <div className="qb-item" key={s.id}>
         <button type="button" className="qb-open" aria-current={s.id === set?.id} title={isAdmin && shownTitle(s.title) !== s.title ? s.title : undefined} onClick={() => open(s.id)}>
-          <span className="qb-name">{shownTitle(s.title)}{!type && <small>{s.type}</small>}</span>
+          <span className="qb-name">{shownTitle(s.title)}{!type && <small>{toeicTypeLabel(s.type)}</small>}</span>
           <span className="qb-side">
             {n > 1 && <span>시험 <b>{n}</b>회</span>}
             {done[s.id] > 0 && <span className={finished ? 'ok' : ''}>{finished ? '완료' : `${done[s.id]}/${s.count}`}</span>}
@@ -110,7 +110,7 @@ export default function BankPage({ isAdmin, onAdmin, access, accessReason, onUnl
       {/* 유형 — 복습 화면과 같은 이름과 모양. 목록을 접어도 보인다 */}
       <div className="qb-kinds tr-parts" role="group" aria-label="유형">
         {['', ...TYPES[section]].map(t => (
-          <button key={t} type="button" className="tr-part" aria-pressed={t === type} onClick={() => { setType(t); setToggled({}); setReading(false); }}>{t || '전체'}</button>
+          <button key={t} type="button" className="tr-part" aria-pressed={t === type} onClick={() => { setType(t); setToggled({}); setReading(false); }}>{t ? toeicTypeLabel(t) : '전체'}</button>
         ))}
       </div>
 
