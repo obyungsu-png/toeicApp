@@ -1,23 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useLocation } from 'react-router';
-import { MyExam, loadExams, loadProgress, parseExam, removeExam, saveExam } from '../utils/myExam';
-import { MyExamScreen } from './MyExamScreen';
+import { MyExam, loadProgress, parseExam, removeExam, saveExam } from '../utils/myExam';
 
 /**
  * TPO 화면의 "내 시험" 칸. 다른 방문자에게는 보이지 않고,
- * 이 기기에 저장된 시험이 있거나 주소가 #/tpo-tests?my=1 일 때만 나타난다.
+ * 주소가 #/tpo-tests?my=1 이거나, TPO 카드에 연결되지 않은 시험이 이 기기에 있을 때만 나타난다.
  */
-export function MyExamSection() {
+export function MyExamSection({ exams, setExams, onOpen }: {
+  exams: MyExam[]; setExams: (e: MyExam[]) => void; onOpen: (e: MyExam) => void;
+}) {
   const { search } = useLocation();
-  const [exams, setExams] = useState<MyExam[]>([]);
-  const [open, setOpen] = useState<MyExam | null>(null);
   const [error, setError] = useState('');
   const [confirmId, setConfirmId] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { void loadExams().then(setExams); }, []);
-
-  if (exams.length === 0 && new URLSearchParams(search).get('my') !== '1') return null;
+  if (exams.every(e => e.tpo) && new URLSearchParams(search).get('my') !== '1') return null;
 
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -53,7 +50,7 @@ export function MyExamSection() {
             <div key={exam.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
               <div>
                 <div className="text-sm font-bold text-gray-900">{exam.title}</div>
-                <div className="text-xs text-gray-500">{count}문제 · {exam.minutes}분{p && !p.done ? ` · ${Object.keys(p.answers).length}문제 답함` : ''}</div>
+                <div className="text-xs text-gray-500">{exam.tpo ? `TPO ${exam.tpo} Reading · ` : ''}{count}문제 · {exam.minutes}분{p && !p.done ? ` · ${Object.keys(p.answers).length}문제 답함` : ''}</div>
               </div>
               <div className="flex gap-2">
                 <button type="button" className="px-2 text-xs text-gray-500"
@@ -65,7 +62,7 @@ export function MyExamSection() {
                   }}>
                   {confirmId === exam.id ? '한 번 더 누르면 삭제' : '삭제'}
                 </button>
-                <button type="button" onClick={() => setOpen(exam)}
+                <button type="button" onClick={() => onOpen(exam)}
                   className="rounded-full bg-[#1a6b3c] px-4 py-1.5 text-sm font-semibold text-white">
                   {p?.done ? '결과 보기' : p ? '이어서 풀기' : '시작'}
                 </button>
@@ -74,7 +71,6 @@ export function MyExamSection() {
           );
         })}
       </div>
-      {open && <MyExamScreen exam={open} onExit={() => setOpen(null)} />}
     </div>
   );
 }

@@ -30,6 +30,8 @@ export interface ExamGroup { part: number; intro?: string; isNew?: boolean; /** 
 
 export interface MyExam {
   format: 'my-exam/v1'; id: string; title: string; minutes: number;
+  /** 이 번호의 TPO 카드(화면에 보이는 번호) Reading 을 이 기기에서만 이 시험으로 연다 */
+  tpo?: number;
   directions?: Record<string, string>; /** 파트별 권장 풀이 시간(분) */ suggested?: Record<string, number>; ending?: string; groups: ExamGroup[];
 }
 

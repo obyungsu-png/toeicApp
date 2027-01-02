@@ -8,6 +8,8 @@ import { TPOCardMobileCompact } from './TPOCardMobileCompact';
 import { computeChronoDisplayNumbers, effectiveDay } from '../utils/testLabel';
 import { TestResult } from '../types/testResult';
 import { MyExamSection } from './MyExamSection';
+import { MyExamScreen } from './MyExamScreen';
+import { MyExam, loadExams } from '../utils/myExam';
 
 
 type TestSetRange = '1-5' | '1-4' | '5-8' | '9-12' | '13-16' | '17-20';
@@ -62,6 +64,11 @@ export function TPOPage({
   const [monthFilter, setMonthFilter] = useState<number | 'all'>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 4;
+
+  // 내 시험 — 이 기기에만 저장된 시험 (서버 데이터는 바꾸지 않는다)
+  const [myExams, setMyExams] = useState<MyExam[]>([]);
+  const [openExam, setOpenExam] = useState<{ exam: MyExam; mode?: 'start' | 'review' } | null>(null);
+  React.useEffect(() => { void loadExams().then(setMyExams); }, []);
 
   // Reset page when filters change
   React.useEffect(() => {
@@ -563,7 +570,8 @@ export function TPOPage({
       )}
 
       {/* 내 시험 — 이 기기에 불러온 시험이 있을 때만 표시 */}
-      <MyExamSection />
+      <MyExamSection exams={myExams} setExams={setMyExams} onOpen={exam => setOpenExam({ exam })} />
+      {openExam && <MyExamScreen exam={openExam.exam} mode={openExam.mode} onExit={() => setOpenExam(null)} />}
 
       {/* TPO Cards Grid */}
       <div className="!w-full py-4 md:py-8">
@@ -585,9 +593,19 @@ export function TPOPage({
           ) : (
             <div className={isMobile ? 'flex flex-col gap-2 !w-full' : 'grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 md:gap-6 !w-full'}>
               {filteredNumbers.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((number, index) => {
-                const tpoData = tpoTests.find(t => t.testType === 'TPO' && t.testNumber === number);
+                const serverData = tpoTests.find(t => t.testType === 'TPO' && t.testNumber === number);
+                const myExam = myExams.find(e => e.tpo === (chronoDisplayNumbers.get(number) ?? number));
+                // 연결된 내 시험이 있으면 Reading 문항 수만 바꿔 카드에 보여 준다
+                const tpoData = myExam && serverData ? {
+                  ...serverData,
+                  sections: [
+                    ...serverData.sections.filter(s => s.sectionType !== 'Reading'),
+                    { sectionType: 'Reading', questions: myExam.groups.flatMap(g => g.questions) },
+                  ],
+                } as unknown as TPOTest : serverData;
 
                 const handleStartTest = (section: string) => {
+                  if (myExam && section === 'Reading') { setOpenExam({ exam: myExam, mode: 'start' }); return; }
                   if (onStartTest) { onStartTest(number, section); return; }
                   // fallback (onStartTest 없을 때)
                   setCurrentTest({ tpoNumber: number, section });
@@ -598,6 +616,7 @@ export function TPOPage({
                 };
 
                 const handleReviewTest = (section: string) => {
+                  if (myExam && section === 'Reading') { setOpenExam({ exam: myExam, mode: 'review' }); return; }
                   if (onReviewTest) { onReviewTest(number, section); return; }
                   handleStartTest(section);
                 };

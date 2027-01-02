@@ -154,13 +154,15 @@ function Question({ q, value, done, onPick }: {
 
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
-export function MyExamScreen({ exam, onExit }: { exam: MyExam; onExit: () => void }) {
+export function MyExamScreen({ exam, mode, onExit }: { exam: MyExam; /** 카드의 Start / Review 버튼으로 열 때 */ mode?: 'start' | 'review'; onExit: () => void }) {
   const initial = useMemo(() => loadProgress(exam.id), [exam.id]);
   const [answers, setAnswers] = useState<Answers>(initial?.answers ?? {});
   const [page, setPage] = useState(Math.min(Math.max(initial?.page ?? 0, 0), exam.groups.length - 1));
   const [left, setLeft] = useState(initial?.left ?? exam.minutes * 60);
-  const [done, setDone] = useState(initial?.done ?? false);
-  const [panel, setPanel] = useState<'' | 'list' | 'submit' | 'reset'>(initial?.done ? 'list' : '');
+  const [done, setDone] = useState(initial?.done || mode === 'review');
+  // 제출 전에 Review 로 연 경우: 풀던 기록을 건드리지 않고 해설만 보여 준다
+  const [peek, setPeek] = useState(mode === 'review' && !initial?.done);
+  const [panel, setPanel] = useState<'' | 'list' | 'submit' | 'reset'>(!initial?.done || mode === 'review' ? '' : mode === 'start' ? 'reset' : 'list');
   const [atQuestions, setAtQuestions] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
@@ -177,7 +179,7 @@ export function MyExamScreen({ exam, onExit }: { exam: MyExam; onExit: () => voi
     return { ok: qs.filter(q => answers[q.num] === q.answer).length, n: qs.length };
   };
 
-  useEffect(() => { saveProgress(exam.id, { answers, page, left, done }); }, [exam.id, answers, page, left, done]);
+  useEffect(() => { if (!peek) saveProgress(exam.id, { answers, page, left, done }); }, [exam.id, answers, page, left, done, peek]);
   useEffect(() => {
     if (done) return;
     const t = setInterval(() => setLeft(s => Math.max(0, s - 1)), 1000);
@@ -272,7 +274,7 @@ export function MyExamScreen({ exam, onExit }: { exam: MyExam; onExit: () => voi
               <h2>처음부터 다시 풀까요?</h2>
               <p>지금 답안과 결과가 지워집니다.</p>
               <div className="mx-actions"><button type="button" onClick={() => setPanel('list')}>취소</button>
-                <button type="button" className="next" onClick={() => { clearProgress(exam.id); setAnswers({}); setLeft(exam.minutes * 60); setDone(false); go(0); }}>다시 풀기</button></div>
+                <button type="button" className="next" onClick={() => { clearProgress(exam.id); setAnswers({}); setLeft(exam.minutes * 60); setDone(false); setPeek(false); go(0); }}>다시 풀기</button></div>
             </>}
             {panel === 'list' && <>
               <h2>{done ? `맞은 문제 ${score().ok} / ${score().n}` : `답안지 · 남은 문제 ${unanswered}개`}</h2>
