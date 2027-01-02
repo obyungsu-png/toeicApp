@@ -73,7 +73,7 @@ function Block({ b, answers }: { b: DocBlock; answers: Answers }) {
       const cols = Math.max(...b.rows.map(x => x.length));
       return (
         <div className="mx-tablewrap">
-          <table className={`${b.bare ? 'bare' : ''} ${b.inset ? 'inset' : ''} ${b.rowsOnly ? 'rows' : ''} ${b.centerHead ? 'chead' : ''} ${b.shadeHead ? 'shade' : ''} ${b.centerAll ? 'call' : ''} ${cols > 4 ? 'wide' : ''}`}>
+          <table className={`${b.bare ? 'bare' : ''} ${b.inset ? 'inset' : ''} ${b.rowsOnly ? 'rows' : ''} ${b.centerHead ? 'chead' : ''} ${b.shadeHead ? 'shade' : ''} ${b.centerAll ? 'call' : ''} ${cols > 5 ? 'wide' : ''}`}>
             <tbody>
               {b.rows.map((row, i) => (
                 <tr key={i} className={b.header && i === 0 ? 'th' : b.total && i === b.rows.length - 1 ? 'total' : ''}>

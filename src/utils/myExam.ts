@@ -53,6 +53,20 @@ export function parseExam(text: string): MyExam {
   return e;
 }
 
+/** 모든 방문자에게 공개하는 토익 시험이 있는 TPO 번호 — public/exams/tpo-N.json */
+const PUBLIC_TPOS = [1];
+
+/** 공개 시험을 불러온다. 실패한 번호는 건너뛰며, 그 카드는 서버의 기존 내용을 그대로 쓴다. */
+export async function loadPublicExams(): Promise<MyExam[]> {
+  const list = await Promise.all(PUBLIC_TPOS.map(async n => {
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}exams/tpo-${n}.json`);
+      return res.ok ? { ...parseExam(await res.text()), tpo: n } : null;
+    } catch { return null; }
+  }));
+  return list.filter((e): e is NonNullable<typeof e> => e !== null);
+}
+
 export const loadExams = async (): Promise<MyExam[]> => (await idbCacheGet<MyExam[]>(KEY)) ?? [];
 
 export async function saveExam(exam: MyExam): Promise<MyExam[]> {

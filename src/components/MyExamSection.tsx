@@ -6,15 +6,16 @@ import { MyExam, loadProgress, parseExam, removeExam, saveExam } from '../utils/
  * TPO 화면의 "내 시험" 칸. 다른 방문자에게는 보이지 않고,
  * 주소가 #/tpo-tests?my=1 이거나, TPO 카드에 연결되지 않은 시험이 이 기기에 있을 때만 나타난다.
  */
-export function MyExamSection({ exams, setExams, onOpen }: {
-  exams: MyExam[]; setExams: (e: MyExam[]) => void; onOpen: (e: MyExam) => void;
+export function MyExamSection({ exams, publicTpos, setExams, onOpen }: {
+  exams: MyExam[]; publicTpos: (number | undefined)[]; setExams: (e: MyExam[]) => void; onOpen: (e: MyExam) => void;
 }) {
   const { search } = useLocation();
   const [error, setError] = useState('');
   const [confirmId, setConfirmId] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
-  if (exams.every(e => e.tpo) && new URLSearchParams(search).get('my') !== '1') return null;
+  const linked = (e: MyExam) => !!e.tpo && !publicTpos.includes(e.tpo);
+  if (exams.every(linked) && new URLSearchParams(search).get('my') !== '1') return null;
 
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -50,7 +51,7 @@ export function MyExamSection({ exams, setExams, onOpen }: {
             <div key={exam.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
               <div>
                 <div className="text-sm font-bold text-gray-900">{exam.title}</div>
-                <div className="text-xs text-gray-500">{exam.tpo ? `TPO ${exam.tpo} Reading · ` : ''}{count}문제 · {exam.minutes}분{p && !p.done ? ` · ${Object.keys(p.answers).length}문제 답함` : ''}</div>
+                <div className="text-xs text-gray-500">{linked(exam) ? `TPO ${exam.tpo} Reading · ` : ''}{count}문제 · {exam.minutes}분{p && !p.done ? ` · ${Object.keys(p.answers).length}문제 답함` : ''}</div>
               </div>
               <div className="flex gap-2">
                 <button type="button" className="px-2 text-xs text-gray-500"

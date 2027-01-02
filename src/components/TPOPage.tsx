@@ -9,7 +9,7 @@ import { computeChronoDisplayNumbers, effectiveDay } from '../utils/testLabel';
 import { TestResult } from '../types/testResult';
 import { MyExamSection } from './MyExamSection';
 import { MyExamScreen } from './MyExamScreen';
-import { MyExam, loadExams } from '../utils/myExam';
+import { MyExam, loadExams, loadPublicExams } from '../utils/myExam';
 
 
 type TestSetRange = '1-5' | '1-4' | '5-8' | '9-12' | '13-16' | '17-20';
@@ -67,8 +67,10 @@ export function TPOPage({
 
   // 내 시험 — 이 기기에만 저장된 시험 (서버 데이터는 바꾸지 않는다)
   const [myExams, setMyExams] = useState<MyExam[]>([]);
+  // 공개 토익 시험 — 모든 방문자의 TPO 카드 Reading 을 대신한다 (내 시험보다 우선)
+  const [publicExams, setPublicExams] = useState<MyExam[]>([]);
   const [openExam, setOpenExam] = useState<{ exam: MyExam; mode?: 'start' | 'review' } | null>(null);
-  React.useEffect(() => { void loadExams().then(setMyExams); }, []);
+  React.useEffect(() => { void loadExams().then(setMyExams); void loadPublicExams().then(setPublicExams); }, []);
 
   // Reset page when filters change
   React.useEffect(() => {
@@ -570,7 +572,7 @@ export function TPOPage({
       )}
 
       {/* 내 시험 — 이 기기에 불러온 시험이 있을 때만 표시 */}
-      <MyExamSection exams={myExams} setExams={setMyExams} onOpen={exam => setOpenExam({ exam })} />
+      <MyExamSection exams={myExams} publicTpos={publicExams.map(e => e.tpo)} setExams={setMyExams} onOpen={exam => setOpenExam({ exam })} />
       {openExam && <MyExamScreen exam={openExam.exam} mode={openExam.mode} onExit={() => setOpenExam(null)} />}
 
       {/* TPO Cards Grid */}
@@ -594,8 +596,9 @@ export function TPOPage({
             <div className={isMobile ? 'flex flex-col gap-2 !w-full' : 'grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 md:gap-6 !w-full'}>
               {filteredNumbers.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((number, index) => {
                 const serverData = tpoTests.find(t => t.testType === 'TPO' && t.testNumber === number);
-                const myExam = myExams.find(e => e.tpo === (chronoDisplayNumbers.get(number) ?? number));
-                // 연결된 내 시험이 있으면 Reading 문항 수만 바꿔 카드에 보여 준다
+                const shown = chronoDisplayNumbers.get(number) ?? number;
+                const myExam = [...publicExams, ...myExams].find(e => e.tpo === shown);
+                // 연결된 시험이 있으면 Reading 문항 수만 바꿔 카드에 보여 준다
                 const tpoData = myExam && serverData ? {
                   ...serverData,
                   sections: [
