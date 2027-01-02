@@ -646,6 +646,7 @@ export function TPOPage({
                         testData={tpoData}
                         onStartTest={handleStartTest}
                         onReviewTest={handleReviewTest}
+                        hideEmpty={!!myExam}
                       />
                     )}
                   </div>

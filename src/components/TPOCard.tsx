@@ -11,6 +11,8 @@ interface TPOCardProps {
   displayNumber?: number;
   onStartTest: (section: string) => void;
   onReviewTest?: (section: string) => void;
+  /** 문제가 없는 섹션은 버튼 대신 "준비 중"으로 표시 */
+  hideEmpty?: boolean;
   onContinueTest?: (section: string) => void;
   isLocked?: boolean;
   onUnlockClick?: () => void;
@@ -19,7 +21,7 @@ interface TPOCardProps {
   bankType?: string;
 }
 
-export function TPOCard({ number, displayNumber, onStartTest, onReviewTest, onContinueTest, isLocked = false, onUnlockClick, testData, customTitle, bankType = 'tpo' }: TPOCardProps) {
+export function TPOCard({ number, displayNumber, onStartTest, onReviewTest, onContinueTest, isLocked = false, onUnlockClick, testData, customTitle, bankType = 'tpo', hideEmpty = false }: TPOCardProps) {
   const [hoveredSection, setHoveredSection] = useState<string | null>(null);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -100,6 +102,9 @@ export function TPOCard({ number, displayNumber, onStartTest, onReviewTest, onCo
                 </div>
               )}
             </div>
+            {hideEmpty && !hasContent ? (
+              <span className="text-[10px] md:text-xs font-medium text-gray-400">준비 중</span>
+            ) : (
             <div className="flex items-center gap-1 sm:gap-1.5">
               {hasProgress && (
                 <div 
@@ -126,6 +131,7 @@ export function TPOCard({ number, displayNumber, onStartTest, onReviewTest, onCo
                 <p className="font-['Inter',_sans-serif] font-bold text-[7px] sm:text-[9px] md:text-[10px] lg:text-[11px] text-center">Review</p>
               </div>
             </div>
+            )}
             {!isLast && <div className="absolute bg-[#e5e7eb] bottom-0 h-[0.5px] left-2 sm:left-3 right-2 sm:right-3" />}
           </div>
         </div>
