@@ -7,6 +7,7 @@ import { TPOTest } from './ContentManagement';
 import { TPOCardMobileCompact } from './TPOCardMobileCompact';
 import { computeChronoDisplayNumbers, effectiveDay } from '../utils/testLabel';
 import { TestResult } from '../types/testResult';
+import { MyExamSection } from './MyExamSection';
 
 
 type TestSetRange = '1-5' | '1-4' | '5-8' | '9-12' | '13-16' | '17-20';
@@ -560,6 +561,9 @@ export function TPOPage({
           </div>
         </div>
       )}
+
+      {/* 내 시험 — 이 기기에 불러온 시험이 있을 때만 표시 */}
+      <MyExamSection />
 
       {/* TPO Cards Grid */}
       <div className="!w-full py-4 md:py-8">

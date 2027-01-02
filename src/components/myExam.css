@@ -1,0 +1,251 @@
+/* 내 시험 화면 — 종이 시험지 느낌. 클래스는 모두 mx- 로 한정 */
+.mx-root{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#e9e9e6;color:#1c1c1c;font:400 15.5px/1.5 Helvetica,Arial,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;text-align:left}
+.mx-root *{box-sizing:border-box}
+.mx-root button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+.mx-root button:focus-visible{outline:2px solid #1a6b3c;outline-offset:2px}
+.mx-root p,.mx-root h2,.mx-root h3,.mx-root ul{margin:0}
+.mx-top,.mx-bottom{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#fff;flex:none}
+.mx-top{border-bottom:3px solid #1a6b3c}
+.mx-top>button:first-child{width:36px;height:36px;font-size:18px}
+.mx-title{flex:1;min-width:0;line-height:1.25}
+.mx-title b,.mx-title span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-title span{font-size:12px;color:#666}
+.mx-time{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mx-time.low{color:#c0392b}
+.mx-root .mx-listbtn,.mx-bottom button,.mx-actions button{border:1px solid #1a6b3c;color:#1a6b3c;border-radius:8px;padding:7px 14px;font-weight:600;white-space:nowrap;background:#fff}
+.mx-root button.next{background:#1a6b3c;color:#fff}
+.mx-bottom{justify-content:space-between;border-top:1px solid #d5d5d0;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.mx-bottom button{min-width:92px}
+.mx-bottom button:disabled{opacity:.35;cursor:default}
+.mx-bottom span{color:#666;font-variant-numeric:tabular-nums}
+
+/* 왼쪽 지문 · 오른쪽 문제 */
+.mx-two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;padding:10px;max-width:1500px;width:100%;margin:0 auto}
+.mx-two>section,.mx-sheet>div{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.mx-two>section{overflow:auto;padding:28px 32px;overscroll-behavior:contain}
+.mx-sheet{flex:1;min-height:0;overflow:auto;padding:10px}
+.mx-sheet>div{max-width:1040px;margin:0 auto;padding:36px 48px}
+.mx-cols{columns:2;column-gap:48px}
+.mx-intro{margin-bottom:20px!important;font-size:16px}
+.mx-dir{border:1px solid #444;padding:20px 24px;margin-bottom:30px;font-size:14.5px}
+.mx-dir h2{font-size:18px;font-weight:600;margin:0 0 8px}
+.mx-dir p+h2{margin-top:18px}
+
+/* 풀기 — 책 모양: 지문 아래 2단 문제 */
+.mx-book{position:relative;flex:1;min-height:0;overflow:auto;padding:10px;overscroll-behavior:contain}
+.mx-book>section{background:#fff;max-width:900px;margin:0 auto;padding:32px 52px 6px}
+.mx-book>section+section{padding-top:8px;padding-bottom:32px;scroll-margin-top:0}
+.mx-book .mx-cols{column-gap:36px}
+.mx-jump{display:none}
+/* 책에서 지문과 문제가 다른 쪽에 있는 묶음은 펼친 책처럼 나란히 */
+@media (min-width:1000px){
+  .mx-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;max-width:1560px;width:100%;margin:0 auto}
+  .mx-spread>section,.mx-spread>section+section{max-width:none;width:100%;margin:0;overflow:auto;padding:28px 34px;overscroll-behavior:contain}
+  .mx-spread>section:first-child{box-shadow:inset -14px 0 16px -14px rgba(0,0,0,.28)}
+  .mx-spread>section+section{box-shadow:inset 14px 0 16px -14px rgba(0,0,0,.28)}
+  .mx-spread .mx-cols{column-gap:22px}
+}
+.mx-pace{display:inline-flex;align-items:center;gap:6px;margin:0 0 24px;padding-right:12px;border-radius:12px;background:#dcdcdc;font-size:13px;font-weight:600}
+.mx-pace i{width:22px;height:22px;border-radius:50%;border:2px solid #333;background:linear-gradient(#333,#333) 8px 3px/2px 7px no-repeat,linear-gradient(#333,#333) 8px 9px/6px 2px no-repeat,#fff}
+.mx-root .mx-goon{display:block;margin:18px 0 0 auto;padding:0 20px 3px 2px;border-bottom:3px solid #222;font-size:13px;font-weight:700;font-style:italic;clip-path:polygon(0 0,calc(100% - 14px) 0,calc(100% - 14px) calc(100% - 7px),100% 100%,0 100%)}
+.mx-root .mx-ending{margin-top:26px;text-align:center}
+
+/* 문제 */
+.mx-q{display:flex;gap:10px;margin-bottom:26px;break-inside:avoid;scroll-margin-top:12px}
+.mx-num{flex:none;width:36px;font-weight:700;text-align:right}
+.mx-qbody{flex:1;min-width:0}
+.mx-stem{margin-bottom:6px}
+.mx-root .mx-choice{display:flex;gap:7px;width:100%;text-align:left;padding:4px 8px;border-radius:6px;line-height:1.4}
+.mx-choice:not(:disabled):hover{background:#f0f4f1}
+.mx-choice:disabled{cursor:default}
+.mx-choice.sel:not(:disabled){background:#dcebe1;box-shadow:inset 0 0 0 1.5px #1a6b3c}
+.mx-choice.sel:not(:disabled)>span:first-child{font-weight:700;color:#1a6b3c}
+.mx-choice.right{background:#d7efdf;font-weight:600;box-shadow:inset 0 0 0 1.5px #1a6b3c}
+.mx-choice.wrong{background:#f9dedb;box-shadow:inset 0 0 0 1.5px #c0392b;text-decoration:line-through}
+.mx-ex{margin-top:10px;padding:10px 12px;background:#f6f6f2;border-left:3px solid #1a6b3c;font-size:14px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.mx-ex b.ok{color:#1a6b3c}.mx-ex b.no{color:#c0392b}.mx-ex small{color:#777}
+
+/* 신유형 배지 */
+.mx-badge{position:absolute;left:-17px;top:-17px;z-index:1;width:42px;height:42px;display:flex;align-items:center;justify-content:center;text-align:center;background:#4a4a4a;color:#fff;font:700 10.5px/1.1 'Apple SD Gothic Neo','Noto Sans KR',sans-serif;clip-path:polygon(50% 0,59% 11%,71% 4%,76% 17%,90% 15%,89% 29%,100% 35%,93% 47%,100% 59%,89% 67%,92% 81%,78% 82%,74% 95%,61% 89%,50% 100%,39% 89%,26% 95%,22% 82%,8% 81%,11% 67%,0 59%,7% 47%,0 35%,11% 29%,10% 15%,24% 17%,29% 4%,41% 11%)}
+.mx-badge.sm{position:static;width:32px;height:32px;font-size:8px;margin:2px 0 0 auto}
+
+/* 지문 공통 */
+.mx-doc{position:relative;margin:0 0 26px;font-size:15.5px;line-height:1.55}
+.mx-doc.narrow{max-width:600px;margin-left:auto;margin-right:auto}
+.mx-body{padding:22px 26px}
+.mx-body>*+*{margin-top:12px!important}
+.mx-doc p{text-align:justify;overflow-wrap:break-word}
+.mx-doc .right{text-align:right}.mx-doc .center{text-align:center}
+.mx-doc.loose .mx-body{line-height:2.15}
+.mx-doc.loose .mx-lines{line-height:1.65}
+.mx-doc.loose p{text-align:left}
+.mx-h{font-size:20px;font-weight:700;line-height:1.3}
+.mx-h.s{font-size:17px}.mx-h.l{font-size:24px;display:flex;justify-content:space-between;align-items:center}
+.mx-tree{width:52px;height:52px;flex:none}
+.mx-lines{overflow-wrap:anywhere}
+.mx-doc hr{border:0;border-top:1px solid #444}
+.mx-doc ul{list-style:disc;padding-left:44px}
+.mx-ampm{font-size:.78em}
+.mx-blank{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;line-height:1.05;padding:.5em 2px 0}
+.mx-blank i{font-style:normal}.mx-blank b{font-size:.92em}
+.mx-blank.on i{color:#1a6b3c;font-weight:700;border-bottom:1px solid #1a6b3c;padding:0 10px}
+.mx-split{display:flex;justify-content:space-between;gap:16px}
+.mx-split strong{font-size:20px}
+.mx-split.box{border:1px solid #444;padding:6px 10px;margin-top:-13px!important}
+.mx-split.box+.mx-tablewrap{margin-top:-1px!important}
+.mx-tablewrap{overflow-x:auto}
+.mx-doc table{width:100%;border-collapse:collapse;line-height:1.45}
+.mx-doc td{border:1px solid #444;padding:5px 10px;vertical-align:top}
+.mx-doc tr.th td{background:#f1f1f1}
+.mx-doc tr.total td{background:#f1f1f1}.mx-doc tr.total td:first-child{text-align:right}
+.mx-doc td.note{text-align:justify}
+.mx-doc table.chead tr.th td{text-align:center;background:none}
+.mx-doc table.wide{min-width:620px;table-layout:fixed;font-size:14px}
+.mx-doc table.wide td{padding:5px 7px}
+.mx-doc table.inset{width:74%;margin:0 auto}
+.mx-doc table.rows{border:1px solid #444}.mx-doc table.rows td{border-width:1px 0}
+.mx-doc table.bare td{border:0;padding:1px 0}.mx-doc table.bare td:first-child{white-space:nowrap;padding-right:16px}
+
+/* 글꼴 — 지문마다 다른 인쇄 느낌 */
+.f-sans{font-family:Helvetica,Arial,sans-serif}
+.f-humanist{font-family:'Trebuchet MS','Lucida Grande',Tahoma,Verdana,sans-serif}
+.f-georgia{font-family:Georgia,'Noto Serif',serif}
+.f-times{font-family:'Times New Roman',Times,'Noto Serif',serif;font-size:16.5px}
+.f-garamond{font-family:Garamond,'EB Garamond',Baskerville,'Times New Roman',serif;font-size:17px}
+.f-futura{font-family:Futura,'Century Gothic','Avenir Next',Avenir,sans-serif}
+.f-din{font-family:'DIN Alternate',Bahnschrift,Roboto,'Helvetica Neue',sans-serif}
+.f-avenir{font-family:Avenir,'Avenir Next','Segoe UI',Roboto,sans-serif}
+.f-condensed{font-family:'Myriad Pro','Segoe UI',Roboto,'Helvetica Neue',sans-serif}
+.f-candara{font-family:Candara,Optima,'Gill Sans','Trebuchet MS',sans-serif}
+
+.f-comic{font-family:'Comic Sans MS','Comic Neue','Chalkboard SE',cursive}
+.f-verdana{font-family:Verdana,'DejaVu Sans',Geneva,sans-serif;font-size:14px}
+.f-palatino{font-family:'Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif}
+.f-calibri{font-family:Calibri,Carlito,'Segoe UI',sans-serif}
+
+/* 테두리 — 책의 지문 모양 */
+.fr-corners{border:1.5px solid #999;border-radius:22px}
+.fr-corners::before,.fr-corners::after{content:'';position:absolute;left:-5px;right:-5px;height:40px;border:8px solid #999;pointer-events:none}
+.fr-corners::before{top:-5px;border-bottom:0;border-radius:24px 24px 0 0}.fr-corners::after{bottom:-5px;border-top:0;border-radius:0 0 24px 24px}
+.fr-topline{border:1.5px solid #888;border-width:7px 1.5px;border-radius:3px}
+.fr-topline::before,.fr-topline::after{content:'';position:absolute;left:0;right:0;border-top:1.5px dashed #fff}
+.fr-topline::before{top:-4px}.fr-topline::after{bottom:-4px}
+.fr-pins{background:#fff;border:1px solid #ddd;box-shadow:4px 5px 9px rgba(0,0,0,.3)}
+.fr-pins>.mx-body{padding:28px 44px}
+.mx-dot{position:absolute;width:18px;height:18px;border-radius:50%}
+.fr-pins>.mx-dot{background:linear-gradient(#aaa,#aaa) 50%/9px 1.5px no-repeat,linear-gradient(#aaa,#aaa) 50%/1.5px 9px no-repeat,#333}
+.fr-pins>.d0,.fr-pins>.d1{top:12px}.fr-pins>.d2,.fr-pins>.d3{bottom:12px}
+.fr-pins>.d0,.fr-pins>.d2{left:12px}.fr-pins>.d1,.fr-pins>.d3{right:12px}
+.fr-ringed{border:5px double #777}
+.fr-ringed>.mx-dot{background:#fff;border:4px solid #555}
+.fr-ringed>.d0,.fr-ringed>.d1{top:-11px}.fr-ringed>.d2,.fr-ringed>.d3{bottom:-11px}
+.fr-ringed>.d0,.fr-ringed>.d2{left:-11px}.fr-ringed>.d1,.fr-ringed>.d3{right:-11px}
+.fr-grayline{border:5px solid #999}
+.fr-grayline .mx-head{background:none;border-color:#999}
+.fr-dashed{border:5px dashed #777}
+.fr-roundgray{border:13px solid #8d8d8d;border-radius:18px}
+.fr-sidebars{border:solid #555;border-width:1px 9px}
+.fr-thickgray{border:10px solid #999}
+.fr-cutcorner{border:1.5px solid #333;outline:1.5px solid #333;outline-offset:4px;margin:6px 6px 32px}
+.fr-cutcorner::before{content:'';position:absolute;inset:-7px;pointer-events:none;background:linear-gradient(135deg,#fff 15px,#333 15px 16.5px,transparent 17px) 0 0/50% 50%,linear-gradient(225deg,#fff 15px,#333 15px 16.5px,transparent 17px) 100% 0/50% 50%,linear-gradient(45deg,#fff 15px,#333 15px 16.5px,transparent 17px) 0 100%/50% 50%,linear-gradient(315deg,#fff 15px,#333 15px 16.5px,transparent 17px) 100% 100%/50% 50%;background-repeat:no-repeat}
+.fr-graybox>.mx-head{margin:0;padding:0 8px;background:none;border:0}
+.mx-cheese{width:70px;height:52px;flex:none}
+.fr-pins .mx-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mx-tools{display:block;width:62px;height:62px;margin-left:auto;margin-right:auto}
+.mx-tag{display:inline-block;background:#222;color:#fff;font:700 22px/1.2 Helvetica,Arial,sans-serif;padding:3px 10px}
+.mx-sms{line-height:1.5;text-align:justify}
+.mx-sms>div+div{margin-top:12px}
+.mx-sms>div>div{display:flex;justify-content:space-between;gap:10px}
+.mx-doc table.shade tr.th td{background:#d2d2d2;font-weight:700}
+.mx-doc table.call td{text-align:center}
+.fr-plain{border:1.5px solid #333}
+.fr-double{border:5px double #555}
+.fr-thick{border:13px solid #b3b3b3}
+.fr-gray{border:4px solid #a5a5a5}
+.fr-shadow{border:1.5px solid #555;box-shadow:9px 9px 0 #dcdcdc;margin-bottom:36px}
+.fr-rounded{border:10px solid #dadada;border-radius:22px}
+.fr-bars{border:solid #c4c4c4;border-width:12px 0}
+.fr-bracket{border:solid #8a8a8a;border-width:4px 1px}
+.fr-bracket::before,.fr-bracket::after{content:'';position:absolute;left:-1px;right:-1px;height:42px;border:solid #8a8a8a;border-width:0 4px;pointer-events:none}
+.fr-bracket::before{top:0}.fr-bracket::after{bottom:0}
+.fr-octagon{background:#b0b0b0;padding:5px;clip-path:polygon(34px 0,calc(100% - 34px) 0,100% 34px,100% calc(100% - 34px),calc(100% - 34px) 100%,34px 100%,0 calc(100% - 34px),0 34px)}
+.fr-octagon>.mx-body{background:#fff;padding:26px 34px;clip-path:polygon(32px 0,calc(100% - 32px) 0,100% 32px,100% calc(100% - 32px),calc(100% - 32px) 100%,32px 100%,0 calc(100% - 32px),0 32px)}
+.fr-ornate{border:5px double #444;background:linear-gradient(#858585,#858585) 0 0/24px 24px,linear-gradient(#858585,#858585) 100% 0/24px 24px,linear-gradient(#858585,#858585) 0 100%/24px 24px,linear-gradient(#858585,#858585) 100% 100%/24px 24px;background-repeat:no-repeat}
+.fr-ornate>.mx-body{padding:30px 36px}
+.fr-grayhead{border:1.5px solid #444}
+.mx-head{margin:-22px -26px 0;padding:16px 26px;background:#d4d4d4;border-bottom:1.5px solid #444;overflow-wrap:anywhere}
+.fr-graybox{background:#e3e3e3;border:1px solid #c6c6c6;padding:14px 20px 20px}
+.fr-graybox>.mx-body{background:#fff;margin-top:12px}
+.mx-meta>div{display:grid;grid-template-columns:84px 1fr;overflow-wrap:anywhere}
+.fr-mailwin>.mx-meta{background:#d8d8d8;padding:10px 20px;border-bottom:2px solid #444}
+.fr-mailwin>.mx-meta span:last-child{background:#fff;padding:0 10px;margin-bottom:3px}
+.fr-browser,.fr-mailwin,.fr-chatwin{border:2px solid #444}
+.mx-titlebar{height:20px;display:flex;justify-content:space-between;padding:3px 6px;border-bottom:2px solid #444;background:repeating-linear-gradient(#efefef 0 2px,#a9a9a9 2px 3px)}
+.mx-titlebar i{width:13px;height:13px;border:2px solid #444;background:#eee}
+.fr-browser>.mx-body{border-right:14px solid #ededed}
+.mx-url{border-bottom:2px solid #444;padding:0 20px;font-size:13px}
+.mx-nav{display:flex;flex-wrap:wrap;justify-content:center;border:solid #444;border-width:1px 0;padding:3px 0}
+.mx-nav span{padding:0 10px}.mx-nav span+span{border-left:1px solid #444}
+
+/* 휴대폰 문자 */
+.fr-phone{max-width:480px!important;background:#b4b4b4;border:1.5px solid #555;border-radius:26px;padding:12px 13px}
+.fr-phone>.mx-body{background:#fff;border:1px solid #555;padding:18px 20px}
+.mx-speaker{width:96px;height:9px;border-radius:5px;background:#777;margin:6px auto 18px}
+.mx-homebtn{width:66px;height:19px;border-radius:9px;background:#777;border:1px solid #444;margin:12px auto 2px}
+.mx-bubble{position:relative;border:1.5px solid #333;border-radius:13px;padding:7px 12px;line-height:1.45;background:#fff}
+.mx-bubble+.mx-bubble{margin-top:13px}
+.mx-bubble>div{display:flex;justify-content:space-between;gap:12px}
+.mx-bubble.l{border-bottom-left-radius:0;margin-left:8px}.mx-bubble.r{border-bottom-right-radius:0;margin-right:8px}
+.mx-bubble::after{content:'';position:absolute;bottom:-1.5px;width:14px;height:13px;background:#fff;border-bottom:1.5px solid #333}
+.mx-bubble.l::after{left:-14px;clip-path:polygon(100% 0,100% 100%,0 100%);border-left:0}
+.mx-bubble.r::after{right:-14px;clip-path:polygon(0 0,100% 100%,0 100%)}
+
+/* 온라인 채팅 */
+.fr-chatwin>.mx-body{padding:14px 16px}
+.mx-log>div{display:grid;grid-template-columns:150px 62px 1fr;line-height:1.35}
+.mx-log>div+div{margin-top:9px}
+.mx-log .who{position:relative;font-weight:600;padding-left:26px}
+.mx-log .who i{position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;border:1.5px solid #333;background:radial-gradient(circle at 50% 36%,#333 0 4px,transparent 4.5px),radial-gradient(circle at 50% 108%,#333 0 8px,#fff 8.5px)}
+.mx-send{display:flex;gap:4px;padding:5px 12px 5px 18px;border-top:1.5px solid #444}
+.mx-send i{flex:1;border:1px solid #444}.mx-send span{border:1px solid #444;padding:0 8px}
+
+/* 답안지 */
+.mx-overlay{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.mx-panel{background:#fff;border-radius:14px;padding:22px;width:min(640px,100%);max-height:100%;overflow:auto}
+.mx-panel h2{font-size:19px;font-weight:700;margin-bottom:10px}
+.mx-part h3{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin:14px 0 6px}
+.mx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px}
+.mx-root .mx-grid button{border:1px solid #cfcfca;border-radius:7px;padding:5px 0;text-align:center;font-size:13px;line-height:1.3}
+.mx-grid small{display:block;font-weight:700}
+.mx-root .mx-grid .on{background:#dcebe1;border-color:#1a6b3c}
+.mx-root .mx-grid .ok{background:#d7efdf;border-color:#1a6b3c}
+.mx-root .mx-grid .no{background:#f9dedb;border-color:#c0392b}
+.mx-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+
+/* 좁은 화면(세로 휴대폰): 위 지문 · 아래 문제 */
+@media (max-width:699px){
+  .mx-two{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:6px;padding:6px}
+  .mx-two>section{padding:22px 16px}
+  .mx-book{padding:6px}.mx-book>section{padding:20px 14px 4px}.mx-book>section+section{padding:14px 14px 64px}
+  .mx-root .mx-jump{display:block;position:sticky;bottom:8px;margin:-46px 4px 0 auto;width:max-content;padding:9px 16px;border-radius:20px;background:#1a6b3c;color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .mx-root .mx-choice{padding:8px}
+  .mx-sheet{padding:6px}.mx-sheet>div{padding:20px 14px}
+  .mx-cols{columns:1}
+  .mx-dir{padding:14px 16px}
+  .mx-doc{font-size:14.5px}.f-times,.f-garamond{font-size:15.5px}
+  .mx-doc p{text-align:left}
+  .mx-body{padding:16px}.fr-octagon>.mx-body,.fr-ornate>.mx-body{padding:26px 20px}
+  .mx-head{margin:-16px -16px 0;padding:12px 16px}
+  .mx-badge:not(.sm){left:-10px}
+  .mx-doc table.inset{width:100%}
+  .mx-doc table.bare td{display:block;white-space:normal}.mx-doc table.bare td:first-child{font-weight:700;padding-top:6px}
+  .mx-log>div{grid-template-columns:auto 1fr}.mx-log>div>span:last-child{grid-column:1/-1;padding-left:26px}
+  .mx-log .at{padding-left:8px;color:#666}
+  .mx-meta>div{grid-template-columns:70px 1fr}
+  .fr-thick,.fr-roundgray{border-width:8px}.fr-pins>.mx-body{padding:34px 20px}
+}
+/* 가로로 눕힌 휴대폰 */
+@media (max-height:480px) and (min-width:700px){
+  .mx-top,.mx-bottom{padding-top:4px;padding-bottom:4px}
+  .mx-two{padding:6px;gap:6px}.mx-two>section{padding:18px 20px}
+}
