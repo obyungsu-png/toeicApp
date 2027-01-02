@@ -249,3 +249,6 @@
   .mx-top,.mx-bottom{padding-top:4px;padding-bottom:4px}
   .mx-two{padding:6px;gap:6px}.mx-two>section{padding:18px 20px}
 }
+/* 좁은 화면에서도 표의 마지막 열까지 한눈에 보이게 */
+@media (max-width:1150px){.mx-doc table:not(.wide):not(.bare) td{font-size:13px;padding:4px 6px}}
+@media (max-width:699px){.mx-doc table:not(.wide):not(.bare) td{font-size:11.5px;padding:4px;overflow-wrap:anywhere}.mx-doc table:not(.wide):not(.bare){letter-spacing:-.01em}}
